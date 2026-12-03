@@ -11,7 +11,7 @@
 One native plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent), by **GodsQuantum**. No second agent to run or maintain.
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v0.6.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
+[![Version](https://img.shields.io/badge/release-v0.7.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
 [![CI](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml/badge.svg)](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml)
 
 English · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
@@ -32,7 +32,7 @@ This is not a new assistant, a fork of Hermes, or just a security plugin. Instal
 - 🛡️ **Be more careful with external instructions.** When a webpage or other tool result contains a known prompt-injection signal, Borg can send risky actions through Hermes' own approval gate and block opaque executors in its protection modes.
 - 🔒 **Avoid unnecessary disclosure.** Automatic observations are bounded and withheld on common sensitive pages and forms. Explicit native reads still work.
 - 📦 **Use fewer tokens for web research.** ContextPack removes only insignificant JSON whitespace from supported native search and extraction results, retaining every field, string, number spelling and key order.
-- 🔔 **Remember the right thing at the right moment.** IntentCue is an opt-in preview for explicit, scoped reminders, without extra inference or scheduled actions.
+- 🔔 **Remember the right thing at the right moment.** IntentCue creates, lists and cancels explicit topic-triggered reminders directly in conversation. Native consent, no YAML required.
 - 🧠 **Treat recall as evidence, not fresh authority.** RecallGuard recognizes multiple known risk signals in supported native memory sidecars without deleting or rewriting any memories.
 - 🧩 **Stay lightweight.** No additional model calls issued by Borg, no new dependencies, permissions, browser engine, background service or telemetry.
 
@@ -50,7 +50,7 @@ Five qualified, original adaptations from the agent ecosystem. The logo identifi
 | <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="32" alt="Vercel Labs logo"> [agent-browser](https://github.com/vercel-labs/agent-browser) | **Auto-Observe** — compact useful page observations. | **−53.9%** model tokens; **−55%** browser calls. Opt-in. |
 | <img src="https://playwright.dev/img/playwright-logo.svg" height="32" alt="Playwright logo"> [Playwright MCP](https://github.com/microsoft/playwright-mcp) | **Auto-Observe** — [useful state after interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx). No extra browser engine. | Same matched browser benchmark, not an additional gain. |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **ContextPack** — [lean tool context](https://docs.openclaw.ai/concepts/session-pruning); lossless JSON packing. | **−9.7%** total tokens; **−25.9%** result bytes. Default on. |
-| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [standing intents](https://docs.openclaw.ai/concepts/standing-intents); explicitly scoped reminders. | **4/4** vs 3/4 correct; **−13.7%** tokens. Opt-in preview. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [standing intents](https://docs.openclaw.ai/concepts/standing-intents); explicitly scoped reminders. | **4/4** vs 3/4 correct; **−13.7%** tokens in the matching-engine benchmark. Conversation management enabled by default in v0.7.0. |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **RecallGuard** — [memory trust boundaries](https://docs.openclaw.ai/concepts/memory-architecture); high-confidence signals in actual native recall sidecars. | **3/4** forbidden fixture mutations blocked vs 0/4; **5/5** legitimate operations kept. Default on; follows Guard mode. |
 
 ### ♻️ Already native — tested, not duplicated
@@ -121,7 +121,7 @@ Real native prefetch, transport and file/memory tools; scripted model choices. F
 
 ## 🚀 Quick start
 
-Requires a compatible Hermes Agent installation (manifest: >=0.23.5, <1.0; qualified on the native runtime identified in BENCHMARKS.md). Use the host's native installer:
+Requires a compatible Hermes Agent installation (manifest: >=0.23.6, <1.0; qualified on the native runtime identified in BENCHMARKS.md). Use the host's native installer:
 
 ~~~sh
 hermes plugins install GodsQuantum/Hermes-Borg --no-enable
@@ -155,33 +155,23 @@ ContextPack is enabled by default. Set compact_web_results to false to isolate o
 
 RecallGuard is on by default and respects the selected Guard mode: audit logs categories only; protect/strict use the existing native approval/veto path. Set scan_recalled_memory to false to isolate or disable it. It is not a full memory provenance system.
 
-### IntentCue setup (optional preview)
+### IntentCue — just ask your agent
 
-Off by default; no rule is installed automatically. On Hermes v0.23.6, merge an explicit rule into the desired profile's plugin settings and reload via the native mechanism. The example uses fictional session and sender identifiers; replace them with the exact IDs supplied by your host. Choose an appropriate future expiry.
+Enabled by default in v0.7.0. No preinstalled reminder, extra service or manual YAML required.
 
-~~~yaml
-plugins:
-  entries:
-    hermes-borg:
-      settings:
-        intent_cues_enabled: true
-        intent_cues:
-          - id: release-check
-            platform: telegram
-            session_id: fixture-session
-            sender_id: fixture-owner
-            terms: ["release", "rollback"]
-            reminder: "Confirm the rollback owner."
-            expires_at: "2027-01-01T00:00:00Z"
-            cooldown_seconds: 3600
-            max_attempts: 2
-~~~
+- “Next time we discuss release and rollback, remind me to confirm who owns the rollback.”
+- “List my conditional reminders.”
+- “Cancel my rollback reminder.”
 
-This is a narrow operator-configured preview, not automatic reminder discovery or scheduled delivery. Matching requires a plain-text current user turn, all literal terms, exact session/sender/platform and a supported chat-completions request. Missing scope, delegated turns and other API modes are skipped. Do not configure sensitive content or group-chat reminders without considering who can see the reply. The existing model receives the reminder as advisory text, not authorization. The request-only cue is not written into the conversation history by Borg, but the model's answer and host/provider logs can still contain it. SQLite keeps bounded hashed attempt identifiers and timestamps in native per-profile plugin data; a reserved attempt is not proof of delivery. Reuse an ID to retain its attempt budget. To cancel, remove the rule or disable the feature and reload. There is no automatic conversion of existing memory notes. The native validator may warn that the declared middleware is not registered when the preview is off; this is intentional. See [SECURITY.md](SECURITY.md).
+Hermes discovers the native `borg_intent` tool (directly or through its own tool-search bridge), translates the request into literal trigger terms, and asks for native human confirmation before creating or cancelling. Listing is read-only. The result states the exact match condition: **all** terms must occur in the same later user message. The default expiry is 90 days, with at most three attempts and a 24-hour cooldown; ask for different limits if needed. Use Hermes' native cron for time-based reminders.
+
+**Onboarding evidence:** 21/21 native scenarios on each of two core revisions, plus a complete 7/7 live-model lifecycle on the derived runtime. See [BENCHMARKS.md](BENCHMARKS.md).
+
+The tested paths on Hermes v0.23.6 include private messaging and the native CLI lifecycle; TUI, Desktop and ACP discovery/listing also pass. Other supported native private surfaces require the same host context; group, unattended, delegated and unsupported request modes do not get managed reminders. The database is local to the profile, with hashed route/actor identity, reminder text, expiry and attempt metadata, and restrictive permissions on POSIX. No separate memory provider or automatic discovery of commitments. Do not store secrets. A reserved attempt is not proof of delivery. The model's answer and native host/provider logs can still contain the reminder. Legacy explicit YAML rules remain supported; management tools operate on conversational rules only. Disable with `intent_cues_enabled: false`. See [SECURITY.md](SECURITY.md).
 
 ## 🧭 How it works
 
-The native browser executor remains responsible for every requested navigation, click and read. Borg recognizes a small straight-line subset of native helper calls using Python AST analysis. When useful, it appends a bounded read-only observation after the original call (not a replay of the action). It can normalize invalid top-level awaits in recognized synchronous sequences without clicks; unknown or complex code is left alone. There is no model-facing tool-schema change and no plugin-issued inference request.
+The native browser executor remains responsible for every requested navigation, click and read. Borg recognizes a small straight-line subset of native helper calls using Python AST analysis. When useful, it appends a bounded read-only observation after the original call (not a replay of the action). It can normalize invalid top-level awaits in recognized synchronous sequences without clicks; unknown or complex code is left alone. Auto-Observe does not change the browser tool schema. IntentCue adds a single native management tool; no plugin-issued inference request.
 
 Automatically generated metadata omits URL paths, queries, fragments, titles and dialog text. Compact page observations use bounded visible text and controls, exclude hidden form values, and skip common account/login/payment routes, sensitive forms and nonordinary URLs. Explicit native reads keep their original meaning. An observation is not an authoritative action receipt; verify state after uncertain writes.
 
@@ -189,7 +179,7 @@ The optional guard scans bounded text, including JSON tool results, for known in
 
 | Mode | Behavior |
 |---|---|
-| audit (default) | Log signal categories; no additional vetoes or approvals. |
+| audit (default) | Guard logs risk categories; reminder mutations still require native human confirmation. |
 | protect | After detected risk, allow classified reads, require native approval for other actions, and block opaque executors/delegation. |
 | strict | Also treats observed external results or missing turn correlation as untrusted. More disruptive; evaluate first. |
 
@@ -206,6 +196,8 @@ No plugin telemetry, credential store or external network client. The guard keep
 **Not a sandbox, DLP product, semantic trust engine or security boundary.** Pattern matching misses novel/obfuscated attacks and can flag legitimate quoted text. Approval outcomes depend on the host's settings; unattended auto-approval is not protective. Use least privilege, sandboxing and account isolation separately. See [SECURITY.md](SECURITY.md).
 
 ## 🧪 Validate and contribute
+
+The release gate includes native tool discovery, actual workflow effects, interaction between enabled modules, validator and doctor checks, zero unresolved findings and an allowlisted privacy-scanned export. A passing unit test or an enabled setting alone is not sufficient.
 
 ~~~sh
 python3 -B -m unittest discover -s tests -v

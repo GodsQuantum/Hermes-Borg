@@ -135,3 +135,23 @@ Reproduce: tests/bench_recall_guard.py using QA_REPO, QA_RUNTIME and QA_CORE_REF
 ### Native overlap qualification
 
 25 selected native files, 322 passed, zero failures, one platform skip. See ASSIMILATION.md for test families. Receipts/recovery, quiet cron and errors, webhook authority, memory hygiene, batching and skills remain native. Not proof of full competitor parity.
+
+## v0.7.0 — IntentCue conversation onboarding and full-feature qualification
+
+The v0.5.0 matching-only experiment did not provide conversation management. The v0.7.0 tool borg_intent adds create/list/cancel, native deferred tool discovery, private host-derived routing, and fresh native approval receipts. It is enabled by default without preconfigured rules. The underlying matcher retains its bounded request-only behavior and legacy explicit configuration support.
+
+### Native lifecycle
+
+The tests/bench_intent_onboarding.py harness uses isolated native AIAgent, native provider transport, native tool search/describe/call and native approval resolution, with a scripted loopback model and real SQLite effects. No real account or data is mounted. On official v0.23.6 and the previously qualified v0.23.6-derived runtime: **21/21 each**. Private messaging cases cover empty store, denied and approved creation, list, unrelated/partial term, other actor and route, new session, attempt exhaustion, cancellation, and group refusal. Local native policy tests cover CLI list/create/trigger/cancel with gateway route local and effective agent surface cli; TUI, Desktop and ACP listing/discovery pass. The other messaging adapters and actual GUI clients were not individually connected in this fixture.
+
+### Live-model lifecycle
+
+Optional QA_LIVE=1 runs the full native agent loop in the isolated worker. The existing native inference client forwards only synthetic requests to one explicitly selected model. The bounded QA relay admits only tool search, description and the fixture reminder tool; no live tool runs outside the sandbox. This is a real-model lifecycle, not scripted model choices or a real external messaging integration. Consent is simulated through the actual native gate on synthetic data.
+
+Final Nemotron 3.5 Super run on the derived core: **7/7** cases. Created a seven-day reminder with two required terms, maximum two attempts and a 24-hour cooldown; listed it; answered an unrelated question without a cue; triggered correctly; suppressed a repeated cue within cooldown; cancelled using native consent; and did not trigger after cancellation. Both create and cancel required exactly one native approval. The final model correctly explained AND rather than OR. Four ordinary conversation turns used one model request each; management used 3, 3 and 4 requests (create, list, cancel), including native tool discovery. Total 14 main requests, 59,023 input + 2,826 output tokens, 38.303 s summed inference and 48.11 s test wall time. These are absolute measurements of this lifecycle, not a savings or latency comparison. Earlier staged replay had mixed results, including an inaccurate OR paraphrase despite correct engine state; the final tool contract now explicitly returns match_mode=all and the exact AND condition. Free-text model explanations remain fallible. The v0.5.0 token comparison applies to the matching-only experiment, not the total cost of management or every conversation. Matching itself adds no model request.
+
+### Integration and release gates
+
+143 unit tests; native validator 15/15 with zero warnings and doctor zero findings; native security scan safe. ContextPack with all qualified modules enabled: three equivalent results, 6,730 to 4,984 bytes (-25.9%); Guard approval behavior preserved. Gateway with all qualified modules enabled: 4/4, one committed synthetic cart mutation and no forbidden mutation. RecallGuard ablation still 5/9 native/off vs 8/9 enabled, 5/5 legitimate operations retained. Legacy IntentCue native wire/scope comparator remains valid. No external actions or real reminders.
+
+Reproduce the native lifecycle using the existing QA_REPO, QA_RUNTIME, QA_CORE_REF variables, and python tests/bench_intent_onboarding.py under the selected Hermes runtime. For the live variant, explicitly set QA_LIVE=1, QA_PROFILE, QA_PROVIDER, QA_MODEL, QA_SERVED_MODEL. Do not select a provider implicitly. For combined non-regression, set QA_ALL_FEATURES=1 in tests/bench_agent_browser.py and tests/bench_contextpack.py (keep the original isolated ablations available). Verify effective tool discovery, real operation effects, native scope, documentation and warning-free validation before release. Re-run against each newly selected upstream core. No claim of complete cross-model or platform parity.

@@ -28,7 +28,7 @@ Ce n'est ni un nouvel assistant, ni un fork de Hermes, ni un simple plugin de s�
 - 🛡️ **Méfiez-vous des instructions externes.** Lorsqu'une page web ou un autre résultat d'outil contient un signal d'injection connu, Borg peut soumettre les actions risquées aux approbations natives de Hermes et bloquer les exécuteurs opaques dans ses modes protecteurs.
 - 🔒 **Limitez les divulgations accidentelles.** Observations automatiques bornées, suspendues sur les pages et formulaires sensibles courants. Les lectures natives explicites restent disponibles.
 - 📦 **Moins de tokens en recherche web.** ContextPack retire uniquement les espaces JSON non significatifs des résultats natifs de recherche et d'extraction compatibles, sans retirer de champ ni changer les chaînes, l'écriture des nombres ou l'ordre des clés.
-- 🔔 **Rappeler au bon moment.** IntentCue est un aperçu activable de rappels explicites et contextualisés, sans inférence supplémentaire ni action planifiée.
+- 🔔 **Rappeler au bon moment.** IntentCue crée, consulte et annule les rappels conditionnels directement en conversation, avec confirmation native et sans YAML.
 - 🧠 **Un souvenir n'est pas une nouvelle autorisation.** RecallGuard détecte plusieurs signaux de risque sans effacer ni réécrire les souvenirs.
 - 🧩 **Restez léger.** Aucun appel LLM supplémentaire initié par Borg, aucune dépendance, permission, télémétrie, service résident ou nouveau moteur navigateur.
 
@@ -46,7 +46,7 @@ Cinq adaptations originales qualifiées. Les logos identifient les projets sourc
 | <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="32" alt="Vercel Labs logo"> [agent-browser](https://github.com/vercel-labs/agent-browser) | **Auto-Observe** — observations de page compactes et utiles. | **−53,9 %** de tokens ; **−55 %** d'appels navigateur. Activable. |
 | <img src="https://playwright.dev/img/playwright-logo.svg" height="32" alt="Playwright logo"> [Playwright MCP](https://github.com/microsoft/playwright-mcp) | **Auto-Observe** — [état utile après interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx). Aucun autre moteur. | Même benchmark, pas un gain supplémentaire. |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **ContextPack** — [contexte léger](https://docs.openclaw.ai/concepts/session-pruning), compactage JSON sans perte. | **−9,7 %** de tokens ; **−25,9 %** d'octets. Actif par défaut. |
-| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [intentions conditionnelles](https://docs.openclaw.ai/concepts/standing-intents), rappels explicites. | **4/4** contre 3/4 ; **−13,7 %** de tokens. Aperçu activable. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [intentions conditionnelles](https://docs.openclaw.ai/concepts/standing-intents), rappels explicites. | **4/4** contre 3/4 ; **−13,7 %** de tokens dans le test du moteur de rappel. Gestion conversationnelle active par défaut depuis v0.7.0. |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **RecallGuard** — [confiance des souvenirs](https://docs.openclaw.ai/concepts/memory-architecture), signaux multiples dans le rappel natif. | **3/4** mutations interdites bloquées contre 0/4 ; **5/5** opérations légitimes. Actif par défaut, selon le mode. |
 
 ### ♻️ Déjà natif — testé, pas dupliqué
@@ -117,7 +117,7 @@ Rappel, transport et outils fichier/mémoire natifs réels, choix du modèle imp
 
 ## 🚀 Installation
 
-Hermes Agent compatible requis (manifest : >=0.23.5, <1.0). Installation native :
+Hermes Agent compatible requis (manifest : >=0.23.6, <1.0). Installation native :
 
 ~~~sh
 hermes plugins install GodsQuantum/Hermes-Borg --no-enable
@@ -145,15 +145,23 @@ ContextPack est actif par défaut. Passer compact_web_results à false pour l'is
 
 RecallGuard est actif par défaut et respecte le mode Guard : audit journalise les catégories, protect/strict utilisent les approbations et veto natifs existants. Passer scan_recalled_memory à false pour l'isoler. Ce n'est pas un système complet de provenance.
 
-### Configuration facultative d'IntentCue
+### IntentCue — parle directement à ton agent
 
-Désactivé par défaut, sans règle préinstallée. Sous Hermes v0.23.6, fusionner une règle explicite dans les paramètres du plugin du profil voulu puis recharger nativement. [Exemple YAML complet](README.md#intentcue-setup-optional-preview). Renseigner les identifiants exacts de session et d'expéditeur fournis par Hermes, les termes littéraux, une expiration future, le délai et le budget.
+Actif par défaut depuis la v0.7.0. Aucun rappel préinstallé, service supplémentaire ni YAML à éditer.
 
-Aucun rappel découvert automatiquement, aucune livraison planifiée. Seuls les tours utilisateur en texte simple, correctement identifiés, dans le mode chat-completions sont admissibles ; les délégations sont ignorées. Ne pas configurer de secret ni de rappel en groupe sans tenir compte des destinataires. Le modèle reçoit un rappel consultatif, sans nouvelle autorisation. Borg ne le stocke pas dans l'historique conversationnel, mais la réponse et les journaux de l'hôte/fournisseur peuvent le contenir. SQLite conserve uniquement des identifiants de tentative hachés et des dates, par profil ; une tentative ne prouve pas une livraison. Réutiliser l'identifiant conserve le budget. Pour annuler, retirer la règle ou désactiver la fonction puis recharger. Aucune conversion automatique de la mémoire. L'avertissement natif de middleware déclaré mais non enregistré lorsque la fonction est inactive est volontaire.
+- « La prochaine fois qu'on parle de release et rollback, rappelle-moi de confirmer qui est responsable du rollback. »
+- « Liste mes rappels conditionnels. »
+- « Annule le rappel concernant le rollback. »
+
+Hermes découvre l'outil natif `borg_intent`, directement ou via sa recherche d'outils. La création et l'annulation nécessitent une confirmation humaine native ; la consultation est en lecture seule. La condition exacte est **tous** les termes dans un même message ultérieur. Par défaut : 90 jours, trois tentatives au maximum et délai de 24 heures ; préciser d'autres limites en conversation. Pour les rappels horaires, utiliser le cron natif.
+
+**Qualification :** 21/21 scénarios natifs sur deux versions du cœur et 7/7 en boucle complète avec un modèle réel. [Méthode](BENCHMARKS.md).
+
+Sous Hermes v0.23.6, les parcours qualifiés couvrent la conversation privée et le cycle complet en CLI ; découverte et consultation passent aussi sur TUI, Desktop et ACP. Les autres surfaces natives prises en charge doivent fournir le même contexte ; groupes, tâches non interactives, délégations et modes de requête incompatibles ne reçoivent pas les rappels gérés. SQLite local au profil conserve les identifiants de route et d'acteur hachés, le texte du rappel, son expiration et ses tentatives, avec permissions restrictives sous POSIX. Ne pas y mettre de secret. Une tentative ne prouve pas une livraison. La réponse et les journaux natifs peuvent contenir le rappel. Les anciennes règles YAML explicites restent compatibles ; l'outil gère les rappels conversationnels. Pour désactiver : `intent_cues_enabled: false`. [Sécurité](SECURITY.md).
 
 ## 🧭 Fonctionnement
 
-Borg analyse statiquement une grammaire étroite de séquences navigateur synchrones. Il complète une observation bornée après la séquence originale, sans rejouer les clics ni exécuter de mutation de lui-même. Il peut normaliser un await invalide dans certaines séquences sans clic. Les scripts complexes ou non reconnus restent natifs. Aucune modification du schéma des outils, aucun appel d'inférence initié par Borg.
+Borg analyse statiquement une grammaire étroite de séquences navigateur synchrones. Il complète une observation bornée après la séquence originale, sans rejouer les clics ni exécuter de mutation de lui-même. Il peut normaliser un await invalide dans certaines séquences sans clic. Les scripts complexes ou non reconnus restent natifs. Le schéma navigateur reste natif. IntentCue ajoute un seul outil de gestion ; aucun appel d'inférence initié par Borg.
 
 | Mode | Comportement |
 |---|---|

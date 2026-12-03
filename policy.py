@@ -13,6 +13,8 @@ from itertools import islice
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from .intent_cue import without_advisory
+
 LOG = logging.getLogger("hermes-borg")
 MAX_STATES = 512
 TTL_SECONDS = 1800
@@ -133,6 +135,9 @@ def recalled_risk(history: Any, request_messages: Any) -> frozenset[str]:
     wire = {text for m in request_messages[-32:]
             if isinstance(m, dict) and m.get("role") == "user"
             and isinstance((text := m.get("content")), str) and len(text) <= MAX_TEXT}
+    # IntentCue may append its own bounded advisory suffix after the host
+    # stamps the native recall sidecar. Retain the exact source anchor.
+    wire |= {without_advisory(text) for text in wire}
     budget = MAX_TEXT
     detected: set[str] = set()
     for row in reversed(history[-32:]):

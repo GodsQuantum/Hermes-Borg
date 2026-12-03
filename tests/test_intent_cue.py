@@ -148,43 +148,22 @@ class CueTests(unittest.TestCase):
 
 
 class RegistrationTests(unittest.TestCase):
-    def test_disabled_invalid_and_redacted_rules_register_no_middleware(self):
-        import importlib.util
-        import sys
-        root = Path(__file__).resolve().parents[1]
-        name = "fixture_borg_registration"
-        spec = importlib.util.spec_from_file_location(name, root/"__init__.py",
-                   submodule_search_locations=[str(root)])
-        mod = importlib.util.module_from_spec(spec)
-        sys.modules[name] = mod
-        try:
-            spec.loader.exec_module(mod)
-            class Context:
-                def __init__(self, settings):
-                    self.settings = settings
-                    self.middleware = []
-                def get_config(self, key, default=None):
-                    return self.settings.get(key, default)
-                def register_hook(self, *args):
-                    pass
-                def register_middleware(self, *args):
-                    self.middleware.append(args)
-                def redact_text(self, text, force=False):
-                    self.assert_forced = force
-                    return "[redacted]"
-            for settings in ({},
-                             {"intent_cues_enabled":True,"intent_cues":[{}]},
-                             {"intent_cues_enabled":True,"intent_cues":[]},
-                             {"intent_cues_enabled":True,"intent_cues":[RULE]}):
-                with self.subTest(settings=settings):
-                    ctx=Context(settings)
-                    mod.register(ctx)
-                    self.assertEqual(ctx.middleware,[])
-            self.assertTrue(ctx.assert_forced)
-        finally:
-            for key in list(sys.modules):
-                if key == name or key.startswith(name+"."):
-                    sys.modules.pop(key,None)
+    def test_default_registers_management_and_disabled_does_not(self):
+        from test_policy import plugin
+        class Context:
+            def __init__(self, settings):
+                self.settings=settings;self.middleware=[];self.tools=[]
+            def get_config(self,key,default=None):return self.settings.get(key,default)
+            def register_hook(self,*args):pass
+            def register_middleware(self,*args):self.middleware.append(args)
+            def register_tool(self,**kwargs):self.tools.append(kwargs)
+            def redact_text(self,text,force=False):return text
+        for settings,expected in (({},True),({"intent_cues_enabled":False},False),
+                                  ({"intent_cues":[{}]},True)):
+            ctx=Context(settings)
+            plugin.register(ctx)
+            self.assertEqual(bool(ctx.tools),expected)
+            self.assertEqual(bool(ctx.middleware),expected)
 
 
 if __name__=="__main__":

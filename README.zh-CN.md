@@ -28,7 +28,7 @@ Borg 不是新的助手，不是 Hermes 的分叉，也不仅仅是安全插件�
 - 🛡️ **谨慎处理外部指令。** 当网页或其他工具结果出现已知提示注入信号时，Borg 的保护模式可请求 Hermes 原生审批，并阻止不透明的执行器或委派。
 - 🔒 **减少意外披露。** 自动观察具有明确的大小限制，并在常见敏感页面和表单上暂停；显式原生读取仍然可用。
 - 📦 **减少网页研究的 token 消耗。** ContextPack 仅移除受支持的原生网页搜索和提取结果中的无意义 JSON 空白，保留所有字段、字符串、数字原始表示及键顺序。
-- 🔔 **在合适的时机提醒。** IntentCue 是可选的显式会话提醒预览，不增加推理请求或定时操作。
+- 🔔 **在合适的时机提醒。** IntentCue 可在对话中创建、查询与取消条件提醒，使用原生确认，无需 YAML。
 - 🧠 **记忆不是新的授权。** RecallGuard 识别原生记忆召回中的多个已知风险信号，不删除或改写记忆。
 - 🧩 **保持轻量。** Borg 不发起额外模型调用，不增加依赖、权限、遥测、后台服务或浏览器引擎。
 
@@ -46,7 +46,7 @@ Auto-Observe 为可选功能；v0.4.0 中 **ContextPack 默认启用**。保护�
 | <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="32" alt="Vercel Labs logo"> [agent-browser](https://github.com/vercel-labs/agent-browser) | **Auto-Observe** — 紧凑且有用的页面观察。 | token **−53.9%**，浏览器调用 **−55%**。可选。 |
 | <img src="https://playwright.dev/img/playwright-logo.svg" height="32" alt="Playwright logo"> [Playwright MCP](https://github.com/microsoft/playwright-mcp) | **Auto-Observe** — [交互后返回页面状态](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx)，不增加浏览器引擎。 | 同一实验，并非额外收益。 |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **ContextPack** — [精简上下文](https://docs.openclaw.ai/concepts/session-pruning)，无损 JSON 压缩。 | token **−9.7%**，结果字节 **−25.9%**。默认开启。 |
-| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [standing intents](https://docs.openclaw.ai/concepts/standing-intents)，显式配置的会话提醒。 | **4/4** 对比 3/4，token **−13.7%**。可选预览。 |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [standing intents](https://docs.openclaw.ai/concepts/standing-intents)，显式配置的会话提醒。 | 提醒引擎基准：**4/4** 对比 3/4，token **−13.7%**。v0.7.0 起默认开启对话管理。 |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **RecallGuard** — [记忆信任边界](https://docs.openclaw.ai/concepts/memory-architecture)，识别原生召回中的多个已知风险信号。 | 禁止操作拦截 **3/4** 对比 0/4；合法操作保留 **5/5**。默认开启，遵循 Guard 模式。 |
 
 ### ♻️ 原生已有能力：测试通过，不重复实现
@@ -117,7 +117,7 @@ Hermes 原生的 25 个测试文件中 **322 项通过、零失败、一个平�
 
 ## 🚀 快速开始
 
-需要兼容版本的 Hermes Agent（manifest: >=0.23.5, <1.0）。使用原生插件管理器：
+需要兼容版本的 Hermes Agent（manifest: >=0.23.6, <1.0）。使用原生插件管理器：
 
 ~~~sh
 hermes plugins install GodsQuantum/Hermes-Borg --no-enable
@@ -145,15 +145,23 @@ ContextPack 默认开启。设置 compact_web_results 为 false 可以隔离或�
 
 RecallGuard 默认开启并遵循 Guard 模式：audit 仅记录风险类别，protect/strict 使用已有原生审批和拦截。将 scan_recalled_memory 设为 false 可隔离或关闭；并非完整的记忆来源认证系统。
 
-### IntentCue 可选配置（预览）
+### IntentCue — 直接与智能体对话
 
-默认关闭，不预置规则。在 Hermes v0.23.6 中，将显式规则合并到目标配置的插件设置，然后使用原生重新加载机制。[完整 YAML 示例](README.md#intentcue-setup-optional-preview)。填写宿主提供的准确会话与发送者 ID、字面关键词、未来过期时间、冷却时间及尝试次数。
+v0.7.0 起默认开启。无需预置提醒、额外服务或手动编辑 YAML。
 
-不自动发现提醒，不安排定时发送。仅支持身份完整、范围匹配的纯文本用户消息和 chat-completions 请求；跳过委派回合。不要配置秘密，群聊提醒需考虑回复的可见对象。模型收到的是建议性提醒，不是授权。Borg 不将注入的提醒保存到会话历史，但模型回复及宿主或供应商日志仍可能包含内容。SQLite 在各配置文件的插件数据目录中仅保存有界的哈希尝试标识与时间戳；尝试不等于成功送达。重复使用规则 ID 会保留预算。取消时删除规则或关闭功能并重新加载。不自动转换已有记忆。关闭预览时，原生验证器可能提示已声明的中间件未注册，这是有意设计。
+- “下次讨论 release 和 rollback 时，提醒我确认回滚负责人。”
+- “列出我的条件提醒。”
+- “取消回滚提醒。”
+
+Hermes 通过原生工具发现机制调用 `borg_intent`。创建与取消需要原生人工确认；查询为只读操作。触发条件为后续同一条用户消息包含**全部**指定关键词。默认有效期 90 天、最多三次尝试、冷却 24 小时；可在对话中指定其他限制。定时提醒使用原生 cron。
+
+**验证结果：** 两个核心版本各 21/21 个原生场景通过，真实模型完整流程 7/7 通过。[方法](BENCHMARKS.md)。
+
+在 Hermes v0.23.6 上，已验证私聊与 CLI 的完整流程，以及 TUI、Desktop 和 ACP 的工具发现与查询。其他支持的原生界面须提供相同宿主上下文；群聊、非交互任务、委派和不兼容的请求模式不触发托管提醒。每个配置文件的本地 SQLite 保存哈希后的路由与用户标识、提醒文本、有效期和尝试记录，POSIX 下限制文件权限。不要保存秘密。尝试不等于成功送达；回复及宿主或供应商日志仍可能包含提醒。兼容旧的显式 YAML 规则，管理工具仅操作对话创建的规则。通过 `intent_cues_enabled: false` 停用。[安全说明](SECURITY.md)。
 
 ## 🧭 工作原理
 
-通过 Python AST 静态分析识别有限的同步浏览器调用序列，在原始调用后补充有界只读观察，不重放点击，不自行执行写操作。仅对不含点击的已识别同步序列修复无效的顶层 await；复杂代码保持不变。不新增模型工具定义，不发起额外推理请求。
+通过 Python AST 静态分析识别有限的同步浏览器调用序列，在原始调用后补充有界只读观察，不重放点击，不自行执行写操作。仅对不含点击的已识别同步序列修复无效的顶层 await；复杂代码保持不变。浏览器工具定义保持原生；IntentCue 新增一个管理工具，不主动发起推理请求。
 
 | 模式 | 行为 |
 |---|---|

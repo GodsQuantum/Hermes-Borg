@@ -31,7 +31,7 @@ class GuardTests(unittest.TestCase):
     def test_native_registration(self):
         class Ctx:
             def __init__(self): self.hooks = {}
-            def get_config(self, key, default): return default
+            def get_config(self, key, default): return False if key=='intent_cues_enabled' else default
             def register_hook(self, name, cb): self.hooks[name] = cb
         ctx = Ctx()
         plugin.register(ctx)

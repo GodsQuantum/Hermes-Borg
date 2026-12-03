@@ -63,7 +63,7 @@ class ContextPackTests(unittest.TestCase):
         class Context:
             def __init__(self,enabled): self.enabled=enabled; self.hooks=[]
             def get_config(self,name,default=None):
-                return self.enabled if name=="compact_web_results" else default
+                return False if name=="intent_cues_enabled" else self.enabled if name=="compact_web_results" else default
             def register_hook(self,name,callback): self.hooks.append((name,callback))
         raw='{"success": true, "data": {"web": []}}'
         for enabled in (False,True):

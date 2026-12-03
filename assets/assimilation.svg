@@ -3,7 +3,7 @@
 <desc id="desc">Five native adaptations: Nod inspires Guard; Vercel agent-browser and Playwright MCP inspire Auto-Observe; OpenClaw inspires ContextPack, IntentCue and RecallGuard. Separate synthetic benchmarks show measured benefits, not universal or additive gains.</desc>
 <rect width="960" height="724" rx="22" fill="#10192a"/>
 <g font-family="system-ui, sans-serif" fill="#edf6ff">
-<text x="36" y="44" font-size="15" font-weight="700" fill="#61ddc8">GODSQUANTUM / HERMES-BORG 0.6</text>
+<text x="36" y="44" font-size="15" font-weight="700" fill="#61ddc8">GODSQUANTUM / HERMES-BORG 0.7</text>
 <text x="36" y="83" font-size="30" font-weight="700">Five ideas. One native plugin.</text>
 <text x="36" y="113" font-size="16" fill="#b9c9dc">Discover · adapt · measure · keep what works</text>
 <g fill="#aabbd0" font-weight="700" font-size="13">
@@ -38,7 +38,7 @@
 <text x="310" y="233">Native action approvals</text>
 <text x="310" y="331">Fewer browser round trips</text>
 <text x="310" y="429">Lossless web JSON packing</text>
-<text x="310" y="527">Scoped reminders · opt-in</text>
+<text x="310" y="527">Conversation reminders</text>
 <text x="310" y="625">Recall risk signals</text>
 </g>
 <g font-size="22" fill="#61ddc8" font-weight="700">

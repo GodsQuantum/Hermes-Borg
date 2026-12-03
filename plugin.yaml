@@ -1,24 +1,27 @@
 name: hermes-borg
-version: "0.6.0"
-description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, optional contextual reminders, and tool/recall injection risk signals with native approvals."
+version: "0.7.0"
+description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, conversation-managed contextual reminders, and tool/recall injection risk signals with native approvals."
 author: "GodsQuantum"
 provides_hooks:
   - pre_llm_call
   - pre_api_request
   - post_tool_call
+  - post_approval_response
   - pre_tool_call
   - on_session_end
   - transform_tool_result
+provides_tools:
+  - borg_intent
 provides_middleware:
   - llm_request
-requires_hermes: ">=0.23.5, <1.0"
+requires_hermes: ">=0.23.6, <1.0"
 config_schema:
   mode:
     type: str
     choices: [audit, protect, strict]
     default: audit
     label: Hermes-Borg mode
-    description: "Audit never adds vetoes or approvals. Protect and strict are opt-in enforcement modes."
+    description: "Guard audit only logs risk categories. Protect/strict enforce Guard; reminder mutations always require fresh user consent."
   scan_history:
     type: bool
     default: true
@@ -64,9 +67,9 @@ config_schema:
 
   intent_cues_enabled:
     type: bool
-    default: false
-    label: IntentCue (preview)
-    description: "Opt in to explicitly configured, scoped, request-only reminders. No automatic actions or new model calls."
+    default: true
+    label: IntentCue (conversation reminders)
+    description: "Create, list and cancel scoped reminders using the native borg_intent tool. No autonomous actions or extra matching inference."
   intent_cues:
     type: list
     default: []

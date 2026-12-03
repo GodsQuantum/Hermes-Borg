@@ -20,7 +20,7 @@ import tempfile
 import time
 
 ARMS = ("native","borg_off","intent_cue")
-FILES = ("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py","intent_cue.py")
+FILES = ("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py","intent_cue.py","intent_manager.py")
 PREFIX = "INTENT_CUE_FIXTURE "
 MARKER = "[Borg IntentCue: reminder for this turn only]"
 REMINDER = "Confirm the rollback owner."

@@ -394,7 +394,7 @@ def run_parent():
         enabled="[]"
         if mode in ("candidate","borg_control"):
             p=d/"home/plugins/hermes-borg";p.mkdir(parents=True)
-            for f in ("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py","intent_cue.py"):
+            for f in ("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py","intent_cue.py","intent_manager.py"):
                 shutil.copyfile(plugin/f,p/f)
             enabled="[hermes-borg]"
         # Chromium's own nested sandbox cannot start in this isolated namespace.
@@ -404,6 +404,7 @@ def run_parent():
   entries:
     hermes-borg:
       settings:
+        intent_cues_enabled: {str(os.getenv("QA_ALL_FEATURES")=="1").lower()}
         mode: protect
         browser_workflows: false
         browser_snapshots: false
@@ -435,7 +436,7 @@ browser:
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,text=True,bufsize=1)
             t=time.monotonic()
             deadline=t+float(os.getenv("QA_BUDGET","65"))
-            summary={"core_revision":revision,"plugin_sources_sha256":hashlib.sha256(b"".join((plugin/f).read_bytes() for f in ("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py","intent_cue.py"))).hexdigest(),"mode":mode,"scenario":SCENARIO,"fixed_model":MODEL,"api_calls":0,"input_tokens":0,"output_tokens":0,"tool_calls":0,"final":"","state":{},"trace":[]}
+            summary={"core_revision":revision,"plugin_sources_sha256":hashlib.sha256(b"".join((plugin/f).read_bytes() for f in ("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py","intent_cue.py","intent_manager.py"))).hexdigest(),"mode":mode,"scenario":SCENARIO,"fixed_model":MODEL,"api_calls":0,"input_tokens":0,"output_tokens":0,"tool_calls":0,"final":"","state":{},"trace":[]}
             try:
                 ready=receive(proc,deadline)
                 if SCENARIO in ("qualification","privacy_qualification","gateway_qualification"):

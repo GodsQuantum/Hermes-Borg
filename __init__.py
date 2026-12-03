@@ -7,6 +7,20 @@ from .contextpack import ContextPack
 
 def register(ctx):
     """Use the host's public lifecycle and plugin-relative settings APIs."""
+    if ctx.get_config("intent_cues_enabled", True) is True:
+        from .intent_cue import parse_rules, LOG
+        from .intent_manager import register as register_intents
+        try:
+            rules = parse_rules(ctx.get_config("intent_cues", []))
+        except ValueError:
+            LOG.warning("IntentCue skipped invalid legacy rules")
+            rules = ()
+        redact = getattr(ctx, "redact_text", None)
+        if rules and (not callable(redact) or any(redact(r.reminder, force=True) != r.reminder for r in rules)):
+            LOG.warning("IntentCue skipped sensitive legacy rules")
+            rules = ()
+        register_intents(ctx, rules)
+
     policy = Policy.from_settings(ctx.get_config)
     guard = Guard(policy)
     ctx.register_hook("pre_llm_call", guard.begin_turn)
@@ -30,20 +44,3 @@ def register(ctx):
 
     if ctx.get_config("compact_web_results", True) is True:
         ctx.register_hook("transform_tool_result", ContextPack(True).transform)
-
-    if ctx.get_config("intent_cues_enabled", False) is True:
-        from .intent_cue import IntentCue, parse_rules, LOG
-        try:
-            rules = parse_rules(ctx.get_config("intent_cues", []))
-        except ValueError:
-            LOG.warning("IntentCue disabled: invalid operator configuration")
-            return
-        if rules:
-            redact = getattr(ctx, "redact_text", None)
-            if not callable(redact) or any(redact(r.reminder, force=True) != r.reminder for r in rules):
-                LOG.warning("IntentCue disabled: native redaction unavailable or sensitive reminder text")
-                return
-            from plugins.plugin_storage import plugin_data_dir
-            cue = IntentCue(rules, lambda: plugin_data_dir("hermes-borg") / "intent-cue.sqlite3")
-            ctx.register_hook("pre_llm_call", cue.before_turn)
-            ctx.register_middleware("llm_request", cue.rewrite)
