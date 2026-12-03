@@ -11,7 +11,7 @@
 One native plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent), by **GodsQuantum**. No second agent to run or maintain.
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v0.3.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
+[![Version](https://img.shields.io/badge/release-v0.4.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
 [![CI](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml/badge.svg)](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml)
 
 English · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
@@ -31,23 +31,27 @@ This is not a new assistant, a fork of Hermes, or just a security plugin. Instal
 - ⚡ **Browse with fewer wasted steps.** Opening a store, adding an item or comparing product pages should not require repeated requests just to see what happened. Auto-Observe helps Hermes get useful page content immediately after supported native actions.
 - 🛡️ **Be more careful with external instructions.** When a webpage or other tool result contains a known prompt-injection signal, Borg can send risky actions through Hermes' own approval gate and block opaque executors in its protection modes.
 - 🔒 **Avoid unnecessary disclosure.** Automatic observations are bounded and withheld on common sensitive pages and forms. Explicit native reads still work.
+- 📦 **Use fewer tokens for web research.** ContextPack removes only insignificant JSON whitespace from supported native search and extraction results, retaining every field, string, number spelling and key order.
 - 🧩 **Stay lightweight.** No additional model calls issued by Borg, no new dependencies, permissions, browser engine, background service or telemetry.
 
-Auto-Observe is opt-in in v0.3.0; protection is configurable. See Quick start below.
+Auto-Observe is opt-in; **ContextPack is on by default** in v0.4.0. Protection is configurable. See Quick start below.
 
 ## 🌍 What Borg has assimilated so far
 
 We credit the projects behind the ideas, and distinguish implemented features from experiments. The following are **original native Hermes adaptations, not copied engines or source code**.
 
-| Source of inspiration | What they do well | What Borg brings to Hermes in v0.3.0 |
+| Source of inspiration | What they do well | What Borg brings to Hermes in v0.4.0 |
 |---|---|---|
-| [Nod by n8n Labs](https://github.com/n8n-io/nod) | [Treat external content as data and review actions against user authority](https://nod.n8n.io/docs/trust/approvals/) | A lightweight, JSON-aware injection-signal guard with native approval requests and executor/delegation vetoes in protect/strict modes. Unlike Nod, Borg does **not** implement a separate semantic trust-checker model. |
-| [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Compact page observations and references to interactive elements | Auto-Observe: bounded visible text, useful labels, selectors and links, instead of making the model repeatedly inspect a page. Stable snapshot-scoped refs are not implemented. |
-| [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Return useful page state after an interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complete supported native navigation and click sequences with a bounded observation; recover otherwise discarded output. No automatic replay, extra inference request, or Playwright backend added. |
+| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="24" alt="Nod logo"> [Nod by n8n Labs](https://github.com/n8n-io/nod) | [Treat external content as data and review actions against user authority](https://nod.n8n.io/docs/trust/approvals/) | A lightweight, JSON-aware injection-signal guard with native approval requests and executor/delegation vetoes in protect/strict modes. Unlike Nod, Borg does **not** implement a separate semantic trust-checker model. |
+| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="24" alt="Vercel Labs logo"> [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Compact page observations and references to interactive elements | Auto-Observe: bounded visible text, useful labels, selectors and links, instead of making the model repeatedly inspect a page. Stable snapshot-scoped refs are not implemented. |
+| <img src="https://playwright.dev/img/playwright-logo.svg" height="24" alt="Playwright logo"> [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Return useful page state after an interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complete supported native navigation and click sequences with a bounded observation; recover otherwise discarded output. No automatic replay, extra inference request, or Playwright backend added. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="24" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | [Lean tool-result context](https://docs.openclaw.ai/concepts/session-pruning) | ContextPack: lossless packing of native web-read JSON before it enters the model context. Original adaptation of the lean-context principle, not a port of OpenClaw's pruning engine. |
 
 ### 🔬 What is being explored, not claimed as shipped
 
-Nod-inspired uncertain-action recovery and compact snapshot deltas were also prototyped. Their model-level gains were inconsistent, so the legacy workflow/recovery/delta features remain experimental and disabled by default. Other approaches under study include [Public Browser](https://github.com/Silbercue/public-browser)'s multi-step execution, [OpenClaw](https://github.com/openclaw/openclaw)'s memory/workflow patterns, and [IronClaw](https://github.com/nearai/ironclaw)'s permission and isolation architecture. Instinct-style proactive assistance and reusable successful workflows are research directions, not features of v0.3.0.
+Nod-inspired uncertain-action recovery and compact snapshot deltas were also prototyped. Their model-level gains were inconsistent, so the legacy workflow/recovery/delta features remain experimental and disabled by default. Other approaches under study include [Public Browser](https://github.com/Silbercue/public-browser)'s multi-step execution, [OpenClaw](https://github.com/openclaw/openclaw)'s memory/workflow patterns, and [IronClaw](https://github.com/nearai/ironclaw)'s permission and isolation architecture. Instinct-style proactive assistance and reusable successful workflows are research directions, not features of v0.4.0.
+
+See [ASSIMILATION.md](ASSIMILATION.md) for the dated upstream review, qualified features, rejected duplicates and remaining experiments. Logos identify their respective projects; no endorsement or affiliation is implied.
 
 ## ♻️ The assimilation rule
 
@@ -61,6 +65,8 @@ Have a useful feature in another agent? [Open an issue](https://github.com/GodsQ
 
 ## 📊 Measured results
 
+### 🌐 Browser foundation (v0.3.0)
+
 <img src="assets/benchmark.svg" alt="Matched synthetic browser tasks: 46527 to 21435 tokens, 20 to 9 browser calls, 90.536 to 64.134 seconds; completion 2 of 3 to 3 of 3">
 
 | Same three tasks, same model | Native Hermes | Hermes + Borg |
@@ -72,6 +78,17 @@ Have a useful feature in another agent? [Open an issue](https://github.com/GodsQ
 | Wall time | 90.536 s | **64.134 s (−29.2%)** |
 
 Measured on three synthetic browser scenarios using one fixed Nemotron 3.5 Super model, identical per-task prompt/tool schema and call budget, real Chromium, and server-side action receipts. One trial per scenario in each arm. These are **observed fixture results, not universal savings or a security guarantee**. The baseline includes an unfinished task. [Method, per-task numbers and limitations](BENCHMARKS.md).
+
+### 📦 Wave 1 — ContextPack (v0.4.0)
+
+| Matched three-task replay | Native Hermes | Borg without ContextPack | Borg + ContextPack |
+|---|---:|---:|---:|
+| Total input tokens (Hermes v0.23.6) | 3,838 | 3,838 | **3,363 (−12.4%)** |
+| Total model tokens | 4,404 | 4,404 | **3,978 (−9.7%)** |
+| Tool-result bytes | 6,730 | 6,730 | **4,984 (−25.9%)** |
+| Correct answers | 3/3 | 3/3 | **3/3** |
+
+Same fixed Nemotron model, native dispatcher with synthetic provider data, one replay per task/arm. No latency claim (provider caching). This is a result-consumption benchmark, not an autonomous search benchmark. A second runtime yielded −8.7% total tokens with the same correctness. [Details and reproducible ablations](BENCHMARKS.md).
 
 ## 🚀 Quick start
 
@@ -91,6 +108,7 @@ plugins:
       settings:
         mode: audit
         browser_auto_observe: true
+        compact_web_results: true
         browser_workflows: false
         browser_snapshots: false
 ~~~
@@ -102,6 +120,8 @@ hermes plugins disable hermes-borg
 ~~~
 
 Use a reviewed immutable commit with the installer's --ref option for reproducible deployments. New sessions use the updated plugin settings; follow Hermes' native reload instructions for an existing gateway. No core patch is required.
+
+ContextPack is enabled by default. Set compact_web_results to false to isolate or disable it; it never changes the original tool arguments or issues extra calls.
 
 ## 🧭 How it works
 

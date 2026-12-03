@@ -1,6 +1,6 @@
 # Benchmarks and validation
 
-## Release qualification (2026-12-03)
+## v0.3.0 browser foundation qualification (2026-12-03)
 
 Native Hermes runtime v0.23.5 plus six local commits (revision ba2e938cf3), Linux Chromium, isolated browser workspaces, synthetic loopback store, native tool dispatcher. This is a limited compatibility qualification, not certification for every Hermes version or workload.
 
@@ -26,9 +26,11 @@ These fixtures do not prove that every attack or private page is recognized. Aud
 
 ## Reproduce
 
-Unit tests run with Python standard library. Native tests require Linux, a compatible Hermes checkout, its working Python virtual environment with the native browser dependencies, Chromium, and bubblewrap with user/network namespaces. Set the following variables to actual local paths:
+Unit tests run with Python standard library. Native browser tests require Linux, a compatible Hermes checkout, its working Python virtual environment with the native browser dependencies, Chromium, and bubblewrap with user/network namespaces. Set the following variables to actual local paths:
 
-- QA_REPO: clean Hermes Git checkout (the harness archives HEAD).
+- QA_REPO: Hermes Git checkout containing the exact tested commit.
+- QA_CORE_REF: optional exact tag/SHA (default HEAD). Both fixture and live-inference parent use the selected source revision.
+- QA_SOURCE_DIR: optional extracted official archive; every tracked blob is checked against the selected Git tree, including canonical line endings. Untracked files are excluded.
 - QA_RUNTIME: Hermes Python virtual environment directory.
 - QA_CHROMIUM: Chromium installation directory containing chrome-linux64/chrome.
 - QA_MODE: candidate, baseline (plugin absent), or borg_control (guard without Auto-Observe).
@@ -44,3 +46,39 @@ QA_SCENARIO=gateway_qualification python3 tests/bench_agent_browser.py
 Use the JSON result's passed field and server receipts, not only exit status, as the verdict. The fixture's browser worker has isolated network and filesystem namespaces and no personal profile. Chromium's nested sandbox is disabled only inside that disposable outer sandbox; do not use that configuration for normal browsing.
 
 Run live-model evaluation using the Hermes virtual environment's Python interpreter. Live model evaluation requires explicit QA_PROVIDER, QA_MODEL, QA_SERVED_MODEL and QA_PROFILE (a configured inference profile), plus QA_SCENARIO=from_start, already_satisfied or catalog. Use an identical provider/model, QA_MAX_CALLS (default 8), QA_BUDGET, and identical fixture/runtime in each arm. Only synthetic task data is sent to the configured provider, which may have its own costs and retention policy. The harness returns local diagnostic traces, which can include environment paths; never publish raw logs or real session data. No provider is selected implicitly. Keep failed and unscored trials, record provider errors separately, and compare the actual final answer and server-side state.
+
+
+## v0.4.0 — ContextPack, first assimilation wave
+
+**Exact source revisions:** Hermes v0.23.6, a6d60eda2aa6d0bf59189a79647ca8e35600a141 (official stable commit); earlier compatible v0.23.5-derived runtime ba2e938cf38135653a07ca002fc27338003e305c. The new stable was exercised from a Git-verified archive using an existing compatible Python runtime in an isolated test environment; this is not a full host upgrade certification.
+
+Native web_search/web_extract dispatchers were exercised with synthetic provider responses, not a real web service. Three scenarios (5 search results, 24 search results, 3 extracted pages), three arms (native, Borg with ContextPack disabled, Borg with ContextPack enabled). Source data, schema and prompt hashes match within each core revision. Every original JSON value and its scalar spelling are preserved; the new module strips only whitespace outside JSON strings. Unsupported tools, invalid JSON, oversized/deep payloads and top-level errors are not modified.
+
+| Core | Arm | Result UTF-8 bytes | Input tokens | Total tokens | Correct |
+|---|---|---:|---:|---:|---:|
+| v0.23.6 | Native / Borg without candidate (each) | 6,730 | 3,838 | 4,404 | 3/3 |
+| v0.23.6 | Borg + ContextPack | 4,984 | 3,363 | 3,978 | 3/3 |
+| v0.23.5-derived | Native / Borg without candidate (each) | 6,730 | 3,865 | 4,420 | 3/3 |
+| v0.23.5-derived | Borg + ContextPack | 4,984 | 3,390 | 4,034 | 3/3 |
+
+| v0.23.6 scenario | Native input / total | ContextPack input / total |
+|---|---:|---:|
+| Search, 5 results | 882 / 1,123 | 801 / 1,045 |
+| Search, 24 results | 2,091 / 2,229 | 1,744 / 1,935 |
+| Extract, 3 documents | 865 / 1,052 | 818 / 998 |
+
+Fixed served model nvidia/nemotron-3.5-super-vl-120b-a12b, temperature 0, output budget 900. One result-consumption replay per task/arm/core; no autonomous search loop, no real website or user data. Provider-reported tokens are counted, but provider caching prevents a valid latency comparison. Earlier exploratory runs with the initial prompt/scorer at output budgets 160 and 900 failed all nine strict answer checks each; the latter returned valid JSON with stop. The task was clarified to require code and price keys, and equivalent decimal prices were accepted. The revised rubric was applied to all three arms on both core revisions. The failed trials are not presented as successful or attributed to a proven output-limit cause.
+
+Local Python microbenchmark (500 transformations per input, not model latency): 5 results / 2,141 bytes median 0.0797 ms, p95 0.0922 ms; 24 / 10,092 bytes median 0.3709 ms, p95 0.5255 ms; 100 / 41,936 bytes median 1.4083 ms, p95 1.6225 ms. Bounded input/depth, no persistent state or additional inference.
+
+### Re-run and isolate the feature
+
+Set QA_REPO and QA_RUNTIME as above. The default run is offline (synthetic provider and sandboxed native dispatcher). Optional live-model testing requires QA_LIVE=1 and explicit QA_PROFILE, QA_PROVIDER, QA_MODEL, QA_SERVED_MODEL, and QA_MAX_OUTPUT (default 900). Use the compatible Hermes runtime interpreter.
+
+~~~sh
+QA_CORE_REF=v0.23.6 python3 tests/bench_contextpack.py
+~~~
+
+The report includes core revision, plugin source digest, prompt/schema hashes, three-arm totals, and guard checks. It reports structural_gain_only without live inference, observed_gain for the bounded qualifying result, inconclusive/regression for failures, or redundancy_candidate if all candidate outputs are already byte-identical to native. It never mutates the selected source checkout or production configuration.
+
+The browser harness accepts the same QA_CORE_REF / QA_SOURCE_DIR settings and baseline, borg_control or candidate arms. Set QA_COMPACT_WEB_RESULTS=1 to test combined modules; leave it unset to isolate browser behavior. For future upstream revisions, repeat the matched tests and review the result before deleting any redundant module. No permanent scheduler or automatic removal.

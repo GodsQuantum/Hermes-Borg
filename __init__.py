@@ -2,6 +2,7 @@
 from .policy import Guard, Policy
 from .browser_flow import BrowserFlow
 from .auto_observe import AutoObserve
+from .contextpack import ContextPack
 
 
 def register(ctx):
@@ -24,3 +25,6 @@ def register(ctx):
 
     if ctx.get_config("browser_auto_observe", False) is True:
         ctx.register_hook("pre_tool_call", AutoObserve(True).before_tool)
+
+    if ctx.get_config("compact_web_results", True) is True:
+        ctx.register_hook("transform_tool_result", ContextPack(True).transform)

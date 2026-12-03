@@ -1,6 +1,6 @@
 name: hermes-borg
-version: "0.3.0"
-description: "Upstream-first Hermes Agent enhancements: bounded browser observations and prompt-injection risk signals, with native approvals."
+version: "0.4.0"
+description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, and prompt-injection risk signals with native approvals."
 author: "GodsQuantum"
 provides_hooks:
   - pre_llm_call
@@ -47,3 +47,9 @@ config_schema:
     default: false
     label: Native browser automatic observation output
     description: "Print an otherwise discarded, narrowly recognized final browser observation. No new tool schema or model calls."
+
+  compact_web_results:
+    type: bool
+    default: true
+    label: ContextPack (lossless web results)
+    description: "Losslessly remove insignificant JSON whitespace from supported native web read results. No additional inference."

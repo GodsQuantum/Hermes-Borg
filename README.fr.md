@@ -27,23 +27,27 @@ Ce n'est ni un nouvel assistant, ni un fork de Hermes, ni un simple plugin de s�
 - ⚡ **Naviguez avec moins d'allers-retours inutiles.** Ouvrir une boutique, ajouter un article ou comparer des fiches produits ne devrait pas nécessiter de répéter des lectures pour savoir ce qui s'est passé. Auto-Observe aide Hermes à récupérer immédiatement un état utile après les actions natives prises en charge.
 - 🛡️ **Méfiez-vous des instructions externes.** Lorsqu'une page web ou un autre résultat d'outil contient un signal d'injection connu, Borg peut soumettre les actions risquées aux approbations natives de Hermes et bloquer les exécuteurs opaques dans ses modes protecteurs.
 - 🔒 **Limitez les divulgations accidentelles.** Observations automatiques bornées, suspendues sur les pages et formulaires sensibles courants. Les lectures natives explicites restent disponibles.
+- 📦 **Moins de tokens en recherche web.** ContextPack retire uniquement les espaces JSON non significatifs des résultats natifs de recherche et d'extraction compatibles, sans retirer de champ ni changer les chaînes, l'écriture des nombres ou l'ordre des clés.
 - 🧩 **Restez léger.** Aucun appel LLM supplémentaire initié par Borg, aucune dépendance, permission, télémétrie, service résident ou nouveau moteur navigateur.
 
-Auto-Observe est activable dans la v0.3.0, et la protection est configurable. Voir l'installation ci-dessous.
+Auto-Observe est activable ; **ContextPack est actif par défaut** en v0.4.0. La protection reste configurable. Voir l'installation ci-dessous.
 
 ## 🌍 Quelles fonctionnalités ont été assimilées ?
 
 Les projets sont crédités pour leurs idées. Il s'agit d'**adaptations originales aux mécanismes natifs de Hermes**, et non de copies de moteurs ou de code source.
 
-| Inspiration | Leur point fort | Assimilation dans Hermes-Borg v0.3.0 |
+| Inspiration | Leur point fort | Assimilation dans Hermes-Borg v0.4.0 |
 |---|---|---|
-| [Nod par n8n Labs](https://github.com/n8n-io/nod) | [Contenus externes considérés comme des données, contrôle des actions selon l'autorisation de l'utilisateur](https://nod.n8n.io/docs/trust/approvals/) | Détection légère de signaux d'injection, y compris dans les résultats JSON, approbations natives et veto des exécuteurs/délégations en modes protect/strict. Borg ne reproduit **pas** le vérificateur sémantique de Nod utilisant un modèle séparé. |
-| [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Observations compactes et références aux éléments interactifs | Auto-Observe : texte visible borné, libellés, sélecteurs et liens utiles, au lieu de multiplier les lectures de la page. Les références stables propres aux snapshots ne sont pas implémentées. |
-| [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Restitution d'un état utile après une interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complément automatique d'observation après certaines navigations et certains clics natifs, récupération des résultats autrement perdus. Aucun rejeu automatique, appel d'inférence ou backend Playwright ajouté. |
+| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="24" alt="Nod logo"> [Nod par n8n Labs](https://github.com/n8n-io/nod) | [Contenus externes considérés comme des données, contrôle des actions selon l'autorisation de l'utilisateur](https://nod.n8n.io/docs/trust/approvals/) | Détection légère de signaux d'injection, y compris dans les résultats JSON, approbations natives et veto des exécuteurs/délégations en modes protect/strict. Borg ne reproduit **pas** le vérificateur sémantique de Nod utilisant un modèle séparé. |
+| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="24" alt="Vercel Labs logo"> [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Observations compactes et références aux éléments interactifs | Auto-Observe : texte visible borné, libellés, sélecteurs et liens utiles, au lieu de multiplier les lectures de la page. Les références stables propres aux snapshots ne sont pas implémentées. |
+| <img src="https://playwright.dev/img/playwright-logo.svg" height="24" alt="Playwright logo"> [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Restitution d'un état utile après une interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complément automatique d'observation après certaines navigations et certains clics natifs, récupération des résultats autrement perdus. Aucun rejeu automatique, appel d'inférence ou backend Playwright ajouté. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="24" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | [Contexte d'outils allégé](https://docs.openclaw.ai/concepts/session-pruning) | ContextPack : compactage JSON sans perte des lectures web natives. Adaptation originale du principe de contexte léger, et non portage du moteur de pruning d'OpenClaw. |
 
 ### 🔬 Pistes étudiées, pas encore assimilées
 
-La récupération après une action incertaine et les deltas de snapshots inspirés de Nod ont fait l'objet de prototypes. Les gains agentiques étaient irréguliers : les anciens modules correspondants restent expérimentaux et désactivés par défaut. Autres sources à explorer : les actions groupées de [Public Browser](https://github.com/Silbercue/public-browser), la mémoire et les workflows d'[OpenClaw](https://github.com/openclaw/openclaw), les permissions et l'isolation d'[IronClaw](https://github.com/nearai/ironclaw). La proactivité façon Instinct et la réutilisation de workflows réussis restent des axes de recherche, pas des fonctionnalités livrées en v0.3.0.
+La récupération après une action incertaine et les deltas de snapshots inspirés de Nod ont fait l'objet de prototypes. Les gains agentiques étaient irréguliers : les anciens modules correspondants restent expérimentaux et désactivés par défaut. Autres sources à explorer : les actions groupées de [Public Browser](https://github.com/Silbercue/public-browser), la mémoire et les workflows d'[OpenClaw](https://github.com/openclaw/openclaw), les permissions et l'isolation d'[IronClaw](https://github.com/nearai/ironclaw). La proactivité façon Instinct et la réutilisation de workflows réussis restent des axes de recherche, pas des fonctionnalités livrées en v0.4.0.
+
+[ASSIMILATION.md](ASSIMILATION.md) recense la veille upstream datée, les fonctionnalités qualifiées, les doublons écartés et les expérimentations restantes. Les logos identifient les projets concernés, sans affiliation ni caution implicite.
 
 ## ♻️ La règle d'assimilation
 
@@ -57,6 +61,8 @@ Une fonctionnalité utile chez un autre agent ? [Proposez-la dans les issues](ht
 
 ## 📊 Résultats mesurés
 
+### 🌐 Socle navigateur (v0.3.0)
+
 <img src="assets/benchmark.svg" alt="Comparaison : 46 527 contre 21 435 tokens, 20 contre 9 appels navigateur, 90,536 contre 64,134 secondes">
 
 | Trois tâches, modèle identique | Hermes natif | Hermes + Borg |
@@ -68,6 +74,17 @@ Une fonctionnalité utile chez un autre agent ? [Proposez-la dans les issues](ht
 | Temps total | 90,536 s | **64,134 s (−29,2 %)** |
 
 Trois scénarios synthétiques, modèle Nemotron 3.5 Super identique, prompts, schéma d'outils et budget identiques, Chromium réel et vérification des actions côté serveur. Un essai par scénario et par variante. La référence contient une tâche inachevée. **Ce ne sont pas des gains universels ni une certification de sécurité.** [Méthode et détails](BENCHMARKS.md).
+
+### 📦 Vague 1 — ContextPack (v0.4.0)
+
+| Trois tâches identiques | Hermes natif | Borg sans ContextPack | Borg + ContextPack |
+|---|---:|---:|---:|
+| Tokens d'entrée (Hermes v0.23.6) | 3 838 | 3 838 | **3 363 (−12,4 %)** |
+| Tokens totaux | 4 404 | 4 404 | **3 978 (−9,7 %)** |
+| Octets des résultats d'outils | 6 730 | 6 730 | **4 984 (−25,9 %)** |
+| Réponses exactes | 3/3 | 3/3 | **3/3** |
+
+Même modèle Nemotron, dispatcher natif avec données fournisseur synthétiques, un essai par tâche et variante. Aucune affirmation de gain de latence (cache fournisseur). Benchmark de lecture des résultats, pas de recherche autonome. Sur un second runtime : −8,7 % de tokens totaux à exactitude égale. [Méthode et ablations reproductibles](BENCHMARKS.md).
 
 ## 🚀 Installation
 
@@ -87,11 +104,14 @@ plugins:
       settings:
         mode: audit
         browser_auto_observe: true
+        compact_web_results: true
         browser_workflows: false
         browser_snapshots: false
 ~~~
 
 Auto-Observe est désactivé par défaut. Commencer en audit, conserver les approbations et paramètres navigateur natifs. Désactiver Auto-Observe en passant son réglage à false, ou le plugin entier avec hermes plugins disable hermes-borg. Utiliser --ref avec un commit revu pour une installation reproductible et le mécanisme de rechargement natif de Hermes pour une gateway existante.
+
+ContextPack est actif par défaut. Passer compact_web_results à false pour l'isoler ou le désactiver ; il ne change pas les arguments d'outil et n'ajoute aucun appel.
 
 ## 🧭 Fonctionnement
 
