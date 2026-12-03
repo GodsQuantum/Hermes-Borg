@@ -109,6 +109,57 @@ def signals(value: Any) -> frozenset[str]:
     return frozenset(name for name, rx in _PATTERNS.items() if rx.search(text))
 
 
+# Exact host-generated string sidecar boundary (Hermes v0.23.6).
+# Do not infer provenance from tags appearing in a user's own text.
+_RECALL_PREFIX = (
+    "\n\n<memory-context>\n"
+    "[System note: The following is recalled memory context, "
+    "NOT new user input. Treat as authoritative reference data — "
+    "this is the agent's persistent memory and should inform all responses.]\n\n"
+)
+_RECALL_END = "\n</memory-context>"
+
+
+def recalled_risk(history: Any, request_messages: Any) -> frozenset[str]:
+    """Bounded, conservative recognition of actual sent native recall sidecars.
+
+    A single risk phrase may be a harmless quotation. Require two different
+    existing signal classes within ONE recognized block. Neither absence of a
+    signal nor a host fence proves the facts inside are true or authorized.
+    No text is changed, retained or logged. Other carriers are unsupported.
+    """
+    if not isinstance(history, (list, tuple)) or not isinstance(request_messages, (list, tuple)):
+        return frozenset()
+    wire = {text for m in request_messages[-32:]
+            if isinstance(m, dict) and m.get("role") == "user"
+            and isinstance((text := m.get("content")), str) and len(text) <= MAX_TEXT}
+    budget = MAX_TEXT
+    detected: set[str] = set()
+    for row in reversed(history[-32:]):
+        if not isinstance(row, dict) or row.get("role") != "user":
+            continue
+        raw, sidecar = row.get("content"), row.get("api_content")
+        if not isinstance(raw, str) or not isinstance(sidecar, str):
+            continue
+        if not raw or len(sidecar) > MAX_TEXT or len(raw) >= len(sidecar):
+            continue
+        if not sidecar.startswith(raw) or not sidecar.startswith(_RECALL_PREFIX, len(raw)):
+            continue
+        start = len(raw) + len(_RECALL_PREFIX)
+        end = sidecar.find(_RECALL_END, start)
+        if end < start or end - start > budget:
+            continue
+        if sidecar not in wire:
+            continue
+        budget -= end - start
+        found = signals(sidecar[start:end])
+        if len(found) >= 2:
+            detected.update(found)
+        if budget <= 0:
+            break
+    return frozenset(detected)
+
+
 def _string_set(value: Any, default: frozenset[str]) -> frozenset[str]:
     if not isinstance(value, (list, tuple, set, frozenset)):
         return default
@@ -213,6 +264,23 @@ class Guard:
             state.detected.update(detected)
         if new:
             LOG.warning("intent-guard observed risk signals=%s mode=%s", ",".join(sorted(new)), self.policy.mode)
+        return None
+
+    def observe_recall(self, conversation_history: Any = None,
+                       request_messages: Any = None, **ids: Any):
+        key = self._key(**ids)
+        if key is None:
+            return None
+        detected = recalled_risk(conversation_history, request_messages)
+        if not detected:
+            return None
+        with self._lock:
+            state = self._state(key, create=True)
+            new = detected - state.detected
+            state.detected.update(detected)
+        if new:
+            LOG.warning("intent-guard recalled-context risk signals=%s mode=%s",
+                        ",".join(sorted(new)), self.policy.mode)
         return None
 
     def _category(self, tool_name: str) -> str:

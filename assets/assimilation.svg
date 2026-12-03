@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="724" viewBox="0 0 960 724" role="img" aria-labelledby="title desc">
+<title id="title">Hermes-Borg assimilation map</title>
+<desc id="desc">Five native adaptations: Nod inspires Guard; Vercel agent-browser and Playwright MCP inspire Auto-Observe; OpenClaw inspires ContextPack, IntentCue and RecallGuard. Separate synthetic benchmarks show measured benefits, not universal or additive gains.</desc>
+<rect width="960" height="724" rx="22" fill="#10192a"/>
+<g font-family="system-ui, sans-serif" fill="#edf6ff">
+<text x="36" y="44" font-size="15" font-weight="700" fill="#61ddc8">GODSQUANTUM / HERMES-BORG 0.6</text>
+<text x="36" y="83" font-size="30" font-weight="700">Five ideas. One native plugin.</text>
+<text x="36" y="113" font-size="16" fill="#b9c9dc">Discover · adapt · measure · keep what works</text>
+<g fill="#aabbd0" font-weight="700" font-size="13">
+<text x="52" y="155">INSPIRATION</text><text x="310" y="155">NATIVE ADAPTATION</text><text x="610" y="155">OBSERVED RESULT</text>
+</g>
+<g fill="#18263a" stroke="#30455b">
+<rect x="36" y="170" width="888" height="88" rx="12"/>
+<rect x="36" y="268" width="888" height="88" rx="12"/>
+<rect x="36" y="366" width="888" height="88" rx="12"/>
+<rect x="36" y="464" width="888" height="88" rx="12"/>
+<rect x="36" y="562" width="888" height="88" rx="12"/>
+</g>
+<g font-size="19" font-weight="650">
+<text x="52" y="204">Nod</text>
+<text x="52" y="302">agent-browser</text><text x="52" y="330" font-size="15" fill="#b9c9dc">+ Playwright MCP</text>
+<text x="52" y="400">OpenClaw</text>
+<text x="52" y="498">OpenClaw</text>
+<text x="52" y="596">OpenClaw / Nod</text>
+</g>
+<g stroke="#61ddc8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M259 214h26l-8-7m8 7-8 7"/>
+<path d="M259 312h26l-8-7m8 7-8 7"/>
+<path d="M259 410h26l-8-7m8 7-8 7"/>
+<path d="M259 508h26l-8-7m8 7-8 7"/>
+<path d="M259 606h26l-8-7m8 7-8 7"/>
+</g>
+<g font-size="21" font-weight="700">
+<text x="310" y="204">Guard</text><text x="310" y="302">Auto-Observe</text>
+<text x="310" y="400">ContextPack</text><text x="310" y="498">IntentCue</text><text x="310" y="596">RecallGuard</text>
+</g>
+<g font-size="15" fill="#b9c9dc">
+<text x="310" y="233">Native action approvals</text>
+<text x="310" y="331">Fewer browser round trips</text>
+<text x="310" y="429">Lossless web JSON packing</text>
+<text x="310" y="527">Scoped reminders · opt-in</text>
+<text x="310" y="625">Recall risk signals</text>
+</g>
+<g font-size="22" fill="#61ddc8" font-weight="700">
+<text x="610" y="204">0/2 → 2/2 blocked</text>
+<text x="610" y="302">−53.9% tokens</text>
+<text x="610" y="400">−9.7% tokens</text>
+<text x="610" y="498">−13.7% tokens</text>
+<text x="610" y="596">0/4 → 3/4 blocked</text>
+</g>
+<g font-size="15" fill="#dbe6f5">
+<text x="610" y="233">Forbidden fixture actions</text>
+<text x="610" y="331">−55% browser calls · 3/3 tasks</text>
+<text x="610" y="429">−25.9% bytes · 3/3 answers</text>
+<text x="610" y="527">3/4 → 4/4 correct decisions</text>
+<text x="610" y="625">5/5 legitimate operations kept</text>
+</g>
+<text x="36" y="683" font-size="14" fill="#b9c9dc">Separate synthetic benchmarks; gains are not additive or guaranteed. Guard tests use scripted actions.</text>
+<text x="36" y="704" font-size="14" fill="#b9c9dc">No new service, model, browser engine or permissions. Methods and limits: BENCHMARKS.md.</text>
+</g></svg>

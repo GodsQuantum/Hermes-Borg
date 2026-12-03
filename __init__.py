@@ -13,6 +13,8 @@ def register(ctx):
     ctx.register_hook("post_tool_call", guard.observe_result)
     ctx.register_hook("pre_tool_call", guard.before_tool)
     ctx.register_hook("on_session_end", guard.end_session)
+    if ctx.get_config("scan_recalled_memory", True) is True:
+        ctx.register_hook("pre_api_request", guard.observe_recall)
 
     browser_enabled = ctx.get_config("browser_workflows", False) is True
     flow = BrowserFlow(

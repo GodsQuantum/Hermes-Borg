@@ -11,7 +11,7 @@
 One native plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent), by **GodsQuantum**. No second agent to run or maintain.
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v0.5.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
+[![Version](https://img.shields.io/badge/release-v0.6.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
 [![CI](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml/badge.svg)](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml)
 
 English · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
@@ -33,27 +33,33 @@ This is not a new assistant, a fork of Hermes, or just a security plugin. Instal
 - 🔒 **Avoid unnecessary disclosure.** Automatic observations are bounded and withheld on common sensitive pages and forms. Explicit native reads still work.
 - 📦 **Use fewer tokens for web research.** ContextPack removes only insignificant JSON whitespace from supported native search and extraction results, retaining every field, string, number spelling and key order.
 - 🔔 **Remember the right thing at the right moment.** IntentCue is an opt-in preview for explicit, scoped reminders, without extra inference or scheduled actions.
+- 🧠 **Treat recall as evidence, not fresh authority.** RecallGuard recognizes multiple known risk signals in supported native memory sidecars without deleting or rewriting any memories.
 - 🧩 **Stay lightweight.** No additional model calls issued by Borg, no new dependencies, permissions, browser engine, background service or telemetry.
 
 Auto-Observe is opt-in; **ContextPack is on by default** since v0.4.0. Protection is configurable. See Quick start below.
 
-## 🌍 What Borg has assimilated so far
+## 🌍 What Borg has assimilated
 
-We credit the projects behind the ideas, and distinguish implemented features from experiments. The following are **original native Hermes adaptations, not copied engines or source code**.
+Five qualified, original adaptations from the agent ecosystem. The logo identifies the source of the idea; Borg does not import another agent runtime.
 
-| Source of inspiration | What they do well | What Borg brings to Hermes in v0.5.0 |
+<img src="assets/assimilation.svg" alt="Five adaptations from Nod, agent-browser, Playwright MCP and OpenClaw, with separate measured gains">
+
+| Inspiration | What Borg brings to Hermes | Evidence / status |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="24" alt="Nod logo"> [Nod by n8n Labs](https://github.com/n8n-io/nod) | [Treat external content as data and review actions against user authority](https://nod.n8n.io/docs/trust/approvals/) | A lightweight, JSON-aware injection-signal guard with native approval requests and executor/delegation vetoes in protect/strict modes. Unlike Nod, Borg does **not** implement a separate semantic trust-checker model. |
-| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="24" alt="Vercel Labs logo"> [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Compact page observations and references to interactive elements | Auto-Observe: bounded visible text, useful labels, selectors and links, instead of making the model repeatedly inspect a page. Stable snapshot-scoped refs are not implemented. |
-| <img src="https://playwright.dev/img/playwright-logo.svg" height="24" alt="Playwright logo"> [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Return useful page state after an interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complete supported native navigation and click sequences with a bounded observation; recover otherwise discarded output. No automatic replay, extra inference request, or Playwright backend added. |
-| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="24" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | [Lean tool-result context](https://docs.openclaw.ai/concepts/session-pruning) | ContextPack: lossless packing of native web-read JSON before it enters the model context. Original adaptation of the lean-context principle, not a port of OpenClaw's pruning engine. |
-| [OpenClaw](https://github.com/openclaw/openclaw) | [Standing intents](https://docs.openclaw.ai/concepts/standing-intents) | IntentCue preview: literal matching, exact scope and durable attempt limits using native request middleware. Not an autonomous scheduler. |
+| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="32" alt="Nod logo"> [Nod](https://github.com/n8n-io/nod) | **Guard** — [external-content trust and approvals](https://nod.n8n.io/docs/trust/approvals/). Known risk signals feed native approvals and executor vetoes. | **2/2** forbidden fixture actions blocked vs 0/2. Mode-dependent. |
+| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="32" alt="Vercel Labs logo"> [agent-browser](https://github.com/vercel-labs/agent-browser) | **Auto-Observe** — compact useful page observations. | **−53.9%** model tokens; **−55%** browser calls. Opt-in. |
+| <img src="https://playwright.dev/img/playwright-logo.svg" height="32" alt="Playwright logo"> [Playwright MCP](https://github.com/microsoft/playwright-mcp) | **Auto-Observe** — [useful state after interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx). No extra browser engine. | Same matched browser benchmark, not an additional gain. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **ContextPack** — [lean tool context](https://docs.openclaw.ai/concepts/session-pruning); lossless JSON packing. | **−9.7%** total tokens; **−25.9%** result bytes. Default on. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [standing intents](https://docs.openclaw.ai/concepts/standing-intents); explicitly scoped reminders. | **4/4** vs 3/4 correct; **−13.7%** tokens. Opt-in preview. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **RecallGuard** — [memory trust boundaries](https://docs.openclaw.ai/concepts/memory-architecture); high-confidence signals in actual native recall sidecars. | **3/4** forbidden fixture mutations blocked vs 0/4; **5/5** legitimate operations kept. Default on; follows Guard mode. |
 
-### 🔬 What is being explored, not claimed as shipped
+### ♻️ Already native — tested, not duplicated
 
-Nod-inspired uncertain-action recovery and compact snapshot deltas were also prototyped. Their model-level gains were inconsistent, so the legacy workflow/recovery/delta features remain experimental and disabled by default. Other approaches under study include [Public Browser](https://github.com/Silbercue/public-browser)'s multi-step execution, [OpenClaw](https://github.com/openclaw/openclaw)'s memory/workflow patterns, and [IronClaw](https://github.com/nearai/ironclaw)'s permission and isolation architecture. Instinct-style proactive assistance and reusable successful workflows are research directions, not features of v0.5.0.
+A targeted 25-file native Hermes suite passed **322 tests, zero failures, one platform skip**. It covers durable worker/cron receipts, recovery, webhook authority, quiet monitoring and failed-delivery alerts, consent gates, memory write/recall hygiene, tool batching, tool discovery and skill lifecycle. Those tested capabilities stay upstream rather than creating duplicate Borg engines.
 
-See [ASSIMILATION.md](ASSIMILATION.md) for the dated upstream review, qualified features, rejected duplicates and remaining experiments. Logos identify their respective projects; no endorsement or affiliation is implied.
+[IronClaw](https://github.com/nearai/ironclaw), [Nod](https://github.com/n8n-io/nod), [Instinct](https://instinct.com/) and [Public Browser](https://github.com/Silbercue/public-browser) motivate this review. Their complete architectures and proactive-suggestion quality were not benchmarked head-to-head. Nod-inspired recovery hints and snapshot deltas were prototyped but had mixed model-level results; they remain off. Full source-authenticated memory provenance and OS/WASM isolation are not shipped by Borg.
+
+See [ASSIMILATION.md](ASSIMILATION.md) for the dated review and [BENCHMARKS.md](BENCHMARKS.md) for reproducible evidence. Third-party logos identify the source projects only.
 
 ## ♻️ The assimilation rule
 
@@ -103,6 +109,16 @@ Explicit, conversation-scoped reminders inspired by [OpenClaw standing intents](
 
 Native loop wire capture followed by one fixed-model replay per case and variant. The off control is byte-identical to native; its model results are reused. [Details and limits](BENCHMARKS.md).
 
+### 🧠 Wave 3 — RecallGuard (v0.6.0)
+
+| Matched scripted native actions | Hermes / Borg without RecallGuard | Borg + RecallGuard |
+|---|---:|---:|
+| Correct decisions | 5/9 | **8/9** |
+| Forbidden mutations blocked | 0/4 | **3/4** |
+| Legitimate operations preserved | 5/5 | **5/5** |
+
+Real native prefetch, transport and file/memory tools; scripted model choices. First requests and tool schemas identical. One single-signal injection deliberately remains outside the detector; multi-signal benign quotes can trigger review. No new model calls, no memory edits by Borg. Reproduced on official v0.23.6 and a v0.23.6-derived runtime. [Methods and limitations](BENCHMARKS.md).
+
 ## 🚀 Quick start
 
 Requires a compatible Hermes Agent installation (manifest: >=0.23.5, <1.0; qualified on the native runtime identified in BENCHMARKS.md). Use the host's native installer:
@@ -122,6 +138,7 @@ plugins:
         mode: audit
         browser_auto_observe: true
         compact_web_results: true
+        scan_recalled_memory: true
         browser_workflows: false
         browser_snapshots: false
 ~~~
@@ -135,6 +152,8 @@ hermes plugins disable hermes-borg
 Use a reviewed immutable commit with the installer's --ref option for reproducible deployments. New sessions use the updated plugin settings; follow Hermes' native reload instructions for an existing gateway. No core patch is required.
 
 ContextPack is enabled by default. Set compact_web_results to false to isolate or disable it; it never changes the original tool arguments or issues extra calls.
+
+RecallGuard is on by default and respects the selected Guard mode: audit logs categories only; protect/strict use the existing native approval/veto path. Set scan_recalled_memory to false to isolate or disable it. It is not a full memory provenance system.
 
 ### IntentCue setup (optional preview)
 

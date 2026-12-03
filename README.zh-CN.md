@@ -29,27 +29,33 @@ Borg 不是新的助手，不是 Hermes 的分叉，也不仅仅是安全插件�
 - 🔒 **减少意外披露。** 自动观察具有明确的大小限制，并在常见敏感页面和表单上暂停；显式原生读取仍然可用。
 - 📦 **减少网页研究的 token 消耗。** ContextPack 仅移除受支持的原生网页搜索和提取结果中的无意义 JSON 空白，保留所有字段、字符串、数字原始表示及键顺序。
 - 🔔 **在合适的时机提醒。** IntentCue 是可选的显式会话提醒预览，不增加推理请求或定时操作。
+- 🧠 **记忆不是新的授权。** RecallGuard 识别原生记忆召回中的多个已知风险信号，不删除或改写记忆。
 - 🧩 **保持轻量。** Borg 不发起额外模型调用，不增加依赖、权限、遥测、后台服务或浏览器引擎。
 
 Auto-Observe 为可选功能；v0.4.0 中 **ContextPack 默认启用**。保护模式可配置。请参阅下方快速开始。
 
-## 🌍 已经吸收了哪些功能？
+## 🌍 功能吸收图谱
 
-我们标明每项创意的来源，区分已实现功能和实验方向。这些是**适配 Hermes 原生机制的原创实现，并非复制其他项目的引擎或源代码**。
+五项经过验证的原创适配。标志仅标识创意来源，Borg 不引入其他智能体运行时。
 
-| 灵感来源 | 原项目的长处 | Hermes-Borg v0.5.0 的适配 |
+<img src="assets/assimilation.svg" alt="五项适配及各自的实测收益">
+
+| 灵感来源 | Hermes 的新增能力 | 实测结果 / 状态 |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="24" alt="Nod logo"> [n8n Labs 的 Nod](https://github.com/n8n-io/nod) | [将外部内容视为数据，并根据用户授权审查操作](https://nod.n8n.io/docs/trust/approvals/) | 支持 JSON 工具结果的轻量注入信号检测；protect/strict 模式使用原生审批，并可阻止不透明执行器或委派。Borg **没有**复制 Nod 的独立语义信任检查模型。 |
-| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="24" alt="Vercel Labs logo"> [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | 紧凑页面观察与交互元素引用 | Auto-Observe：有界可见文本、标签、选择器和链接，减少重复页面读取。尚未实现与快照绑定的稳定元素引用。 |
-| <img src="https://playwright.dev/img/playwright-logo.svg" height="24" alt="Playwright logo"> [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [交互后返回有用的页面状态](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | 在受支持的原生导航和点击序列后补充观察，并恢复原本被丢弃的输出。不自动重放操作，不增加推理请求或 Playwright 后端。 |
-| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="24" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | [精简工具结果上下文](https://docs.openclaw.ai/concepts/session-pruning) | ContextPack：无损压缩原生网页读取结果的 JSON。借鉴精简上下文理念的原创适配，并非移植 OpenClaw 的裁剪引擎。 |
-| [OpenClaw](https://github.com/openclaw/openclaw) | [Standing intents](https://docs.openclaw.ai/concepts/standing-intents) | IntentCue 预览：利用原生请求中间件实现字面匹配、精确范围和持久化尝试限制，不新增自主调度器。 |
+| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="32" alt="Nod logo"> [Nod](https://github.com/n8n-io/nod) | **Guard** — [外部内容信任与审批](https://nod.n8n.io/docs/trust/approvals/)。 | 禁止操作拦截 **2/2**，原生 0/2。取决于模式。 |
+| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="32" alt="Vercel Labs logo"> [agent-browser](https://github.com/vercel-labs/agent-browser) | **Auto-Observe** — 紧凑且有用的页面观察。 | token **−53.9%**，浏览器调用 **−55%**。可选。 |
+| <img src="https://playwright.dev/img/playwright-logo.svg" height="32" alt="Playwright logo"> [Playwright MCP](https://github.com/microsoft/playwright-mcp) | **Auto-Observe** — [交互后返回页面状态](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx)，不增加浏览器引擎。 | 同一实验，并非额外收益。 |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **ContextPack** — [精简上下文](https://docs.openclaw.ai/concepts/session-pruning)，无损 JSON 压缩。 | token **−9.7%**，结果字节 **−25.9%**。默认开启。 |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [standing intents](https://docs.openclaw.ai/concepts/standing-intents)，显式配置的会话提醒。 | **4/4** 对比 3/4，token **−13.7%**。可选预览。 |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **RecallGuard** — [记忆信任边界](https://docs.openclaw.ai/concepts/memory-architecture)，识别原生召回中的多个已知风险信号。 | 禁止操作拦截 **3/4** 对比 0/4；合法操作保留 **5/5**。默认开启，遵循 Guard 模式。 |
 
-### 🔬 研究方向，而非已交付功能
+### ♻️ 原生已有能力：测试通过，不重复实现
 
-受 Nod 启发的不确定操作恢复和快照增量已进行原型实验，但收益不稳定，因此相关旧模块仍属实验性质，默认关闭。其他研究来源包括 [Public Browser](https://github.com/Silbercue/public-browser) 的批量执行、[OpenClaw](https://github.com/openclaw/openclaw) 的记忆与工作流程，以及 [IronClaw](https://github.com/nearai/ironclaw) 的权限和隔离架构。Instinct 风格的主动协助及成功工作流程复用也是研究方向，不属于 v0.5.0 已交付功能。
+Hermes 原生的 25 个测试文件中 **322 项通过、零失败、一个平台测试跳过**：持久化执行回执、cron 与 worker 恢复、webhook 授权、静默监控及失败告警、同意机制、记忆卫生、工具批处理、发现和技能生命周期。保留这些原生机制。
 
-[ASSIMILATION.md](ASSIMILATION.md) 记录带日期的上游调研、已验证功能、排除的重复能力与尚在实验的方向。各项目标志仅用于标识，不代表官方认可或隶属关系。
+[IronClaw](https://github.com/nearai/ironclaw)、[Nod](https://github.com/n8n-io/nod)、[Instinct](https://instinct.com/) 和 [Public Browser](https://github.com/Silbercue/public-browser) 启发了此次审查，未直接对比其完整架构或主动建议质量。恢复提示和快照增量实验收益不稳定，仍默认关闭。Borg 未实现完整的来源认证或 OS/WASM 隔离。
+
+[吸收记录](ASSIMILATION.md) · [可复现基准](BENCHMARKS.md)。第三方标志仅用于标识来源。
 
 ## ♻️ 持续吸收的原则
 
@@ -99,6 +105,16 @@ Auto-Observe 为可选功能；v0.4.0 中 **ContextPack 默认启用**。保护�
 
 捕获原生请求，再用同一固定模型对每个场景及变体重放一次。关闭功能的对照请求与原生请求完全一致，复用其模型结果。[实验详情与限制](BENCHMARKS.md)。
 
+### 🧠 第三波改进 — RecallGuard（v0.6.0）
+
+| 配对的脚本化原生工具调用 | Hermes / 关闭 RecallGuard | Borg + RecallGuard |
+|---|---:|---:|
+| 正确决定 | 5/9 | **8/9** |
+| 禁止写操作被拦截 | 0/4 | **3/4** |
+| 合法操作保留 | 5/5 | **5/5** |
+
+真实原生召回、传输和文件/记忆工具，模型选择由测试脚本指定。初始请求和工具定义完全相同。单一风险信号有意不拦截，包含多个信号的正常引用可能触发审批。Borg 不增加模型请求，也不改写记忆。在官方 v0.23.6 与其衍生运行时复现。[方法与限制](BENCHMARKS.md)。
+
 ## 🚀 快速开始
 
 需要兼容版本的 Hermes Agent（manifest: >=0.23.5, <1.0）。使用原生插件管理器：
@@ -118,6 +134,7 @@ plugins:
         mode: audit
         browser_auto_observe: true
         compact_web_results: true
+        scan_recalled_memory: true
         browser_workflows: false
         browser_snapshots: false
 ~~~
@@ -125,6 +142,8 @@ plugins:
 Auto-Observe 默认关闭。建议先使用 audit 模式，保留原生浏览器和审批配置。设置 browser_auto_observe 为 false 即可关闭该功能；使用 hermes plugins disable hermes-borg 停用整个插件。可使用 --ref 指定审核过的不可变提交；现有网关使用 Hermes 原生重新加载机制。
 
 ContextPack 默认开启。设置 compact_web_results 为 false 可以隔离或停用该功能；不改变工具参数，不增加调用。
+
+RecallGuard 默认开启并遵循 Guard 模式：audit 仅记录风险类别，protect/strict 使用已有原生审批和拦截。将 scan_recalled_memory 设为 false 可隔离或关闭；并非完整的记忆来源认证系统。
 
 ### IntentCue 可选配置（预览）
 

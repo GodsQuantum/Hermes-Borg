@@ -1,9 +1,10 @@
 name: hermes-borg
-version: "0.5.0"
-description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, optional contextual reminders, and prompt-injection risk signals with native approvals."
+version: "0.6.0"
+description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, optional contextual reminders, and tool/recall injection risk signals with native approvals."
 author: "GodsQuantum"
 provides_hooks:
   - pre_llm_call
+  - pre_api_request
   - post_tool_call
   - pre_tool_call
   - on_session_end
@@ -23,6 +24,11 @@ config_schema:
     default: true
     label: Scan recent tool history
     description: "Inspect bounded recent tool-result messages for known injection signals."
+  scan_recalled_memory:
+    type: bool
+    default: true
+    label: RecallGuard (known recall risk signals)
+    description: "Recognize two or more existing risk signals in a native recall sidecar actually sent to the model. No memory writes or prompt modifications."
   browser_workflows:
     type: bool
     default: false

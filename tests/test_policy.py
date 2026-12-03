@@ -35,7 +35,7 @@ class GuardTests(unittest.TestCase):
             def register_hook(self, name, cb): self.hooks[name] = cb
         ctx = Ctx()
         plugin.register(ctx)
-        self.assertEqual(set(ctx.hooks), {"pre_llm_call", "post_tool_call", "pre_tool_call", "on_session_end", "transform_tool_result"})
+        self.assertEqual(set(ctx.hooks), {"pre_llm_call", "post_tool_call", "pre_tool_call", "on_session_end", "transform_tool_result", "pre_api_request"})
 
     def test_explicit_read_only_owner_scope(self):
         g = self.make()

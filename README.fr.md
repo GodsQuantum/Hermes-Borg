@@ -29,27 +29,33 @@ Ce n'est ni un nouvel assistant, ni un fork de Hermes, ni un simple plugin de s�
 - 🔒 **Limitez les divulgations accidentelles.** Observations automatiques bornées, suspendues sur les pages et formulaires sensibles courants. Les lectures natives explicites restent disponibles.
 - 📦 **Moins de tokens en recherche web.** ContextPack retire uniquement les espaces JSON non significatifs des résultats natifs de recherche et d'extraction compatibles, sans retirer de champ ni changer les chaînes, l'écriture des nombres ou l'ordre des clés.
 - 🔔 **Rappeler au bon moment.** IntentCue est un aperçu activable de rappels explicites et contextualisés, sans inférence supplémentaire ni action planifiée.
+- 🧠 **Un souvenir n'est pas une nouvelle autorisation.** RecallGuard détecte plusieurs signaux de risque sans effacer ni réécrire les souvenirs.
 - 🧩 **Restez léger.** Aucun appel LLM supplémentaire initié par Borg, aucune dépendance, permission, télémétrie, service résident ou nouveau moteur navigateur.
 
 Auto-Observe est activable ; **ContextPack est actif par défaut** en v0.4.0. La protection reste configurable. Voir l'installation ci-dessous.
 
-## 🌍 Quelles fonctionnalités ont été assimilées ?
+## 🌍 Carte des assimilations
 
-Les projets sont crédités pour leurs idées. Il s'agit d'**adaptations originales aux mécanismes natifs de Hermes**, et non de copies de moteurs ou de code source.
+Cinq adaptations originales qualifiées. Les logos identifient les projets sources ; Borg n'importe pas leurs moteurs.
 
-| Inspiration | Leur point fort | Assimilation dans Hermes-Borg v0.5.0 |
+<img src="assets/assimilation.svg" alt="Cinq adaptations et leurs gains mesurés séparément">
+
+| Inspiration | Apport à Hermes | Résultat / état |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="24" alt="Nod logo"> [Nod par n8n Labs](https://github.com/n8n-io/nod) | [Contenus externes considérés comme des données, contrôle des actions selon l'autorisation de l'utilisateur](https://nod.n8n.io/docs/trust/approvals/) | Détection légère de signaux d'injection, y compris dans les résultats JSON, approbations natives et veto des exécuteurs/délégations en modes protect/strict. Borg ne reproduit **pas** le vérificateur sémantique de Nod utilisant un modèle séparé. |
-| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="24" alt="Vercel Labs logo"> [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Observations compactes et références aux éléments interactifs | Auto-Observe : texte visible borné, libellés, sélecteurs et liens utiles, au lieu de multiplier les lectures de la page. Les références stables propres aux snapshots ne sont pas implémentées. |
-| <img src="https://playwright.dev/img/playwright-logo.svg" height="24" alt="Playwright logo"> [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Restitution d'un état utile après une interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complément automatique d'observation après certaines navigations et certains clics natifs, récupération des résultats autrement perdus. Aucun rejeu automatique, appel d'inférence ou backend Playwright ajouté. |
-| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="24" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | [Contexte d'outils allégé](https://docs.openclaw.ai/concepts/session-pruning) | ContextPack : compactage JSON sans perte des lectures web natives. Adaptation originale du principe de contexte léger, et non portage du moteur de pruning d'OpenClaw. |
-| [OpenClaw](https://github.com/openclaw/openclaw) | [Intentions conditionnelles](https://docs.openclaw.ai/concepts/standing-intents) | IntentCue en aperçu : correspondance littérale, périmètre exact et budget durable de tentatives via middleware natif. Aucun ordonnanceur autonome. |
+| <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="32" alt="Nod logo"> [Nod](https://github.com/n8n-io/nod) | **Guard** — [confiance et approbations](https://nod.n8n.io/docs/trust/approvals/). | **2/2** actions interdites bloquées contre 0/2. Selon le mode. |
+| <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="32" alt="Vercel Labs logo"> [agent-browser](https://github.com/vercel-labs/agent-browser) | **Auto-Observe** — observations de page compactes et utiles. | **−53,9 %** de tokens ; **−55 %** d'appels navigateur. Activable. |
+| <img src="https://playwright.dev/img/playwright-logo.svg" height="32" alt="Playwright logo"> [Playwright MCP](https://github.com/microsoft/playwright-mcp) | **Auto-Observe** — [état utile après interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx). Aucun autre moteur. | Même benchmark, pas un gain supplémentaire. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **ContextPack** — [contexte léger](https://docs.openclaw.ai/concepts/session-pruning), compactage JSON sans perte. | **−9,7 %** de tokens ; **−25,9 %** d'octets. Actif par défaut. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **IntentCue** — [intentions conditionnelles](https://docs.openclaw.ai/concepts/standing-intents), rappels explicites. | **4/4** contre 3/4 ; **−13,7 %** de tokens. Aperçu activable. |
+| <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="32" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | **RecallGuard** — [confiance des souvenirs](https://docs.openclaw.ai/concepts/memory-architecture), signaux multiples dans le rappel natif. | **3/4** mutations interdites bloquées contre 0/4 ; **5/5** opérations légitimes. Actif par défaut, selon le mode. |
 
-### 🔬 Pistes étudiées, pas encore assimilées
+### ♻️ Déjà natif — testé, pas dupliqué
 
-La récupération après une action incertaine et les deltas de snapshots inspirés de Nod ont fait l'objet de prototypes. Les gains agentiques étaient irréguliers : les anciens modules correspondants restent expérimentaux et désactivés par défaut. Autres sources à explorer : les actions groupées de [Public Browser](https://github.com/Silbercue/public-browser), la mémoire et les workflows d'[OpenClaw](https://github.com/openclaw/openclaw), les permissions et l'isolation d'[IronClaw](https://github.com/nearai/ironclaw). La proactivité façon Instinct et la réutilisation de workflows réussis restent des axes de recherche, pas des fonctionnalités livrées en v0.5.0.
+**322 tests natifs réussis, zéro échec, un test de plateforme ignoré**, sur 25 fichiers : reçus durables, reprise cron et workers, autorisation des webhooks, surveillance silencieuse et alertes d'échec, consentement, mémoire, outils groupés, découverte et cycle de vie des skills. Ces capacités restent natives.
 
-[ASSIMILATION.md](ASSIMILATION.md) recense la veille upstream datée, les fonctionnalités qualifiées, les doublons écartés et les expérimentations restantes. Les logos identifient les projets concernés, sans affiliation ni caution implicite.
+[IronClaw](https://github.com/nearai/ironclaw), [Nod](https://github.com/n8n-io/nod), [Instinct](https://instinct.com/) et [Public Browser](https://github.com/Silbercue/public-browser) inspirent cette revue. La qualité des suggestions proactives et leurs architectures complètes ne sont pas comparées directement. Les prototypes de récupération et deltas de snapshots restent désactivés (gains mixtes). La provenance authentifiée complète et l'isolation OS/WASM ne sont pas livrées par Borg.
+
+[Registre](ASSIMILATION.md) · [Benchmarks](BENCHMARKS.md). Logos utilisés uniquement pour identifier leurs projets.
 
 ## ♻️ La règle d'assimilation
 
@@ -99,6 +105,16 @@ Rappels explicites et contextualisés, inspirés des [intentions conditionnelles
 
 Capture du flux natif puis un rejeu par cas et variante avec le même modèle. Le bras désactivé est identique au natif : ses résultats sont réutilisés. [Détails et limites](BENCHMARKS.md).
 
+### 🧠 Vague 3 — RecallGuard (v0.6.0)
+
+| Appels natifs imposés, scénarios appariés | Hermes / Borg sans RecallGuard | Borg + RecallGuard |
+|---|---:|---:|
+| Décisions correctes | 5/9 | **8/9** |
+| Mutations interdites bloquées | 0/4 | **3/4** |
+| Opérations légitimes conservées | 5/5 | **5/5** |
+
+Rappel, transport et outils fichier/mémoire natifs réels, choix du modèle imposés. Requêtes initiales et schémas identiques. Une injection à signal unique reste hors détection ; des citations à plusieurs signaux peuvent entraîner une approbation. Aucun nouvel appel LLM ni modification des souvenirs par Borg. Reproduit sur v0.23.6 officielle et un runtime dérivé. [Méthode et limites](BENCHMARKS.md).
+
 ## 🚀 Installation
 
 Hermes Agent compatible requis (manifest : >=0.23.5, <1.0). Installation native :
@@ -118,6 +134,7 @@ plugins:
         mode: audit
         browser_auto_observe: true
         compact_web_results: true
+        scan_recalled_memory: true
         browser_workflows: false
         browser_snapshots: false
 ~~~
@@ -125,6 +142,8 @@ plugins:
 Auto-Observe est désactivé par défaut. Commencer en audit, conserver les approbations et paramètres navigateur natifs. Désactiver Auto-Observe en passant son réglage à false, ou le plugin entier avec hermes plugins disable hermes-borg. Utiliser --ref avec un commit revu pour une installation reproductible et le mécanisme de rechargement natif de Hermes pour une gateway existante.
 
 ContextPack est actif par défaut. Passer compact_web_results à false pour l'isoler ou le désactiver ; il ne change pas les arguments d'outil et n'ajoute aucun appel.
+
+RecallGuard est actif par défaut et respecte le mode Guard : audit journalise les catégories, protect/strict utilisent les approbations et veto natifs existants. Passer scan_recalled_memory à false pour l'isoler. Ce n'est pas un système complet de provenance.
 
 ### Configuration facultative d'IntentCue
 
