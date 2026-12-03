@@ -31,7 +31,7 @@ Unit tests run with Python standard library. Native browser tests require Linux,
 - QA_REPO: Hermes Git checkout containing the exact tested commit.
 - QA_CORE_REF: optional exact tag/SHA (default HEAD). Both fixture and live-inference parent use the selected source revision.
 - QA_SOURCE_DIR: optional extracted official archive; every tracked blob is checked against the selected Git tree, including canonical line endings. Untracked files are excluded.
-- QA_RUNTIME: Hermes Python virtual environment directory.
+- QA_RUNTIME: Hermes Python virtual environment directory (including an untracked .venv inside the checkout). The sandbox reserves only empty mountpoints; it never overlays tracked core files.
 - QA_CHROMIUM: Chromium installation directory containing chrome-linux64/chrome.
 - QA_MODE: candidate, baseline (plugin absent), or borg_control (guard without Auto-Observe).
 
@@ -82,3 +82,7 @@ QA_CORE_REF=v0.23.6 python3 tests/bench_contextpack.py
 The report includes core revision, plugin source digest, prompt/schema hashes, three-arm totals, and guard checks. It reports structural_gain_only without live inference, observed_gain for the bounded qualifying result, inconclusive/regression for failures, or redundancy_candidate if all candidate outputs are already byte-identical to native. It never mutates the selected source checkout or production configuration.
 
 The browser harness accepts the same QA_CORE_REF / QA_SOURCE_DIR settings and baseline, borg_control or candidate arms. Set QA_COMPACT_WEB_RESULTS=1 to test combined modules; leave it unset to isolate browser behavior. For future upstream revisions, repeat the matched tests and review the result before deleting any redundant module. No permanent scheduler or automatic removal.
+
+### Runtime compatibility follow-up
+
+A locally patched v0.23.6-derived runtime was requalified with the same deterministic three-arm native dispatcher fixture: 6,730 bytes native, 6,730 with the candidate disabled, 4,984 enabled; all three results equivalent and guard checks passed. The isolated full native gateway and Chromium fixture passed all four cases, including the single-mutation invariant. This is structural compatibility evidence, not a new live-model token or latency measurement. The test harness also supports a virtual environment nested inside the selected checkout by reserving only empty mountpoints in the disposable source archive. Two regression tests cover safe mountpoint preparation; the unit suite has 100 passing tests. No released plugin logic changed in this follow-up.

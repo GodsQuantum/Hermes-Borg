@@ -70,3 +70,33 @@ def stage_core(repo, destination):
             target.write_bytes(raw)
             target.chmod(0o755 if mode=="100755" else 0o644)
     return revision
+
+
+def prepare_nested_mountpoints(repo, staged_source, *mounts):
+    """Reserve empty directories in the disposable source before its read-only bind.
+
+    A venv inside the checkout is not in git archive. Bubblewrap cannot create
+    its mountpoint after the source has been mounted read-only. Never copy
+    runtime contents, hide tracked files, or follow a staged symlink.
+    """
+    repo = Path(repo).resolve()
+    root = Path(staged_source).resolve()
+    covered = []
+    for mount in mounts:
+        path = Path(os.path.abspath(mount))
+        if not path.is_relative_to(repo):
+            continue
+        rel = path.relative_to(repo)
+        if not rel.parts:
+            raise ValueError("Runtime mount would replace the entire core")
+        if any(path.is_relative_to(parent) for parent in covered):
+            continue
+        target = root
+        for part in rel.parts:
+            target = target / part
+            if target.is_symlink() or (target.exists() and not target.is_dir()):
+                raise ValueError("Runtime mount intersects a staged source entry: " + str(rel))
+            target.mkdir(exist_ok=True)
+        if any(target.iterdir()):
+            raise ValueError("Runtime mount would hide staged source files: " + str(rel))
+        covered.append(path)

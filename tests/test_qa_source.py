@@ -35,6 +35,35 @@ class SourceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"blob mismatch"):
                     stage_core(repo,dst)
 
+    def test_nested_runtime_mountpoints(self):
+        from qa_source import prepare_nested_mountpoints
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            repo=root/"repo";repo.mkdir()
+            staged=root/"staged";staged.mkdir()
+            runtime=repo/".venv"
+            runtime.mkdir()
+            (runtime/"private-data").write_text("not copied")
+            prepare_nested_mountpoints(repo,staged,runtime,runtime/"python",root/"external")
+            self.assertTrue((staged/".venv").is_dir())
+            self.assertEqual(list((staged/".venv").iterdir()),[])
+            self.assertFalse((staged/"external").exists())
+            self.assertTrue((runtime/"private-data").is_file())
+
+    def test_nested_mount_cannot_cover_source_or_follow_symlink(self):
+        from qa_source import prepare_nested_mountpoints
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            repo=root/"repo";repo.mkdir()
+            staged=root/"staged";staged.mkdir()
+            (staged/"tracked").mkdir()
+            (staged/"tracked"/"file").write_text("tracked")
+            (staged/"link").symlink_to(root,target_is_directory=True)
+            for path in (repo/"tracked",repo/"link"/"mount",repo):
+                with self.assertRaises(ValueError):
+                    prepare_nested_mountpoints(repo,staged,path)
+            self.assertFalse((root/"mount").exists())
+
     def test_verdicts(self):
         def report(live=True, same=False, passed=True, unscored=False):
             arms={}

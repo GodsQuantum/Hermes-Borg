@@ -144,11 +144,12 @@ def run():
     if live:
         for key in ("QA_PROFILE","QA_PROVIDER","QA_MODEL","QA_SERVED_MODEL"):
             if not os.getenv(key): raise ValueError("Missing explicit "+key)
-    from qa_source import stage_core
+    from qa_source import stage_core, prepare_nested_mountpoints
     rows={}
     with tempfile.TemporaryDirectory(prefix="borg-contextpack-") as tmp:
         d=Path(tmp);(d/"source").mkdir()
         revision=stage_core(repo,d/"source")
+        prepare_nested_mountpoints(repo,d/"source",rt,py)
         for arm in ARMS:
             work=d/arm;home=work/"home";home.mkdir(parents=True)
             shutil.copyfile(__file__,work/"worker.py")

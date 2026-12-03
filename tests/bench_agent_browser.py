@@ -382,8 +382,9 @@ def run_parent():
     with tempfile.TemporaryDirectory(prefix="hermes-borg-agent-ab-") as tmp:
         d=pathlib.Path(tmp)
         (d/"home").mkdir(); (d/"source").mkdir()
-        from qa_source import stage_core
+        from qa_source import stage_core, prepare_nested_mountpoints
         revision=stage_core(repo,d/"source")
+        prepare_nested_mountpoints(repo,d/"source",rt,py,chrome)
         if SCENARIO not in ("qualification", "privacy_qualification", "gateway_qualification"):
             sys.path.insert(0,str(d/"source"))
             from agent.auxiliary_client import call_llm
