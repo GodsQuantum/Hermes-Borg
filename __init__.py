@@ -28,3 +28,20 @@ def register(ctx):
 
     if ctx.get_config("compact_web_results", True) is True:
         ctx.register_hook("transform_tool_result", ContextPack(True).transform)
+
+    if ctx.get_config("intent_cues_enabled", False) is True:
+        from .intent_cue import IntentCue, parse_rules, LOG
+        try:
+            rules = parse_rules(ctx.get_config("intent_cues", []))
+        except ValueError:
+            LOG.warning("IntentCue disabled: invalid operator configuration")
+            return
+        if rules:
+            redact = getattr(ctx, "redact_text", None)
+            if not callable(redact) or any(redact(r.reminder, force=True) != r.reminder for r in rules):
+                LOG.warning("IntentCue disabled: native redaction unavailable or sensitive reminder text")
+                return
+            from plugins.plugin_storage import plugin_data_dir
+            cue = IntentCue(rules, lambda: plugin_data_dir("hermes-borg") / "intent-cue.sqlite3")
+            ctx.register_hook("pre_llm_call", cue.before_turn)
+            ctx.register_middleware("llm_request", cue.rewrite)

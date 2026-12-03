@@ -86,3 +86,21 @@ The browser harness accepts the same QA_CORE_REF / QA_SOURCE_DIR settings and ba
 ### Runtime compatibility follow-up
 
 A locally patched v0.23.6-derived runtime was requalified with the same deterministic three-arm native dispatcher fixture: 6,730 bytes native, 6,730 with the candidate disabled, 4,984 enabled; all three results equivalent and guard checks passed. The isolated full native gateway and Chromium fixture passed all four cases, including the single-mutation invariant. This is structural compatibility evidence, not a new live-model token or latency measurement. The test harness also supports a virtual environment nested inside the selected checkout by reserving only empty mountpoints in the disposable source archive. Two regression tests cover safe mountpoint preparation; the unit suite has 100 passing tests. No released plugin logic changed in this follow-up.
+
+## v0.5.0 — IntentCue (opt-in preview)
+
+Inspired by OpenClaw standing intents. Native v0.23.6 and a v0.23.6-derived runtime qualified with an isolated real AIAgent loop and a local deterministic provider. Native memory-note and Borg-off arms use the same rendered USER.md memory note; enabled IntentCue replaces that synthetic note, not other user memory. Same four tasks, system goal, tool schemas and exact prior assistant reply in the cooldown case. Match one turn, then test unrelated, partial-term and cooldown cases. Live replay of captured requests uses the same fixed served Nemotron 3.5 Super model, temperature 0, output limit 900. One replay per case per distinct arm; Borg-off requests are byte-identical to native, so model results are reused, not independently resampled.
+
+| Case | Native input / total | IntentCue input / total | Native / candidate correctness |
+|---|---:|---:|---|
+| Match | 2,230 / 2,416 | 2,008 / 2,269 | Pass / pass |
+| Unrelated | 2,222 / 2,389 | 1,938 / 2,020 | Pass / pass |
+| Partial terms | 2,226 / 2,417 | 1,942 / 2,029 | Pass / pass |
+| Cooldown | 2,280 / 2,594 | 1,996 / 2,155 | Fail / pass |
+| **Total** | **8,958 / 9,816** | **7,884 / 8,473** | **3/4 / 4/4** |
+
+All eight distinct responses produced valid exact-key JSON, correct factual answer and no tool calls. The native memory comparator repeated the reminder during cooldown. Input tokens -12.0%; total -13.7%; serialized wire bytes 23,828 to 21,306 (-10.6%). Actual billed costs and latency improvements are not established. This is native loop capture followed by live model replay, not an end-to-end live multi-turn conversation or general comparison of memory engines. No user data, real reminders or external actions. Earlier fixture initialization failure was unscored. Final privacy hardening preserved all eight exact request hashes on both tested core revisions; the valid model replay is retained.
+
+Native qualification: correct eligible-turn-only cue, no cue in persisted turn messages, one durable attempt, wrong sender/session and automated platform skipped. Disabled control does not register middleware. Unmatched enabled middleware over 129 synthetic messages (500 samples): median 0.536 ms, p95 0.685 ms on the derived runtime; 0.523/0.790 ms on official v0.23.6. Native/off medians about 0.006 ms. This measures local middleware copying and dispatch, not model latency. Request-only injection can alter prompt-cache prefixes on subsequent turns; no cache savings claim. Same-turn retries reuse the cue, within its expiry; attempt count is not delivery count. Bounded unit coverage includes expiry, repeated and concurrent turns, exact scope, private ledger mode, corrupt/unavailable storage, Unicode literal matching and cancellation by removing rules. Not a scheduler or automatic commitment inference.
+
+Reproduce with tests/bench_intent_cue.py using the same QA_REPO, QA_RUNTIME, QA_CORE_REF (or verified archive) as the other harnesses. Default is isolated offline qualification. Set QA_LIVE=1 and explicit QA_PROFILE, QA_PROVIDER, QA_MODEL, QA_SERVED_MODEL only when live replay is wanted; the harness does not choose a provider implicitly. Native/Borg-off/candidate compare the actual request hashes and model correctness; rerun when native Hermes adds an equivalent scoped reminder mechanism.

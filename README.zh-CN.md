@@ -28,6 +28,7 @@ Borg 不是新的助手，不是 Hermes 的分叉，也不仅仅是安全插件�
 - 🛡️ **谨慎处理外部指令。** 当网页或其他工具结果出现已知提示注入信号时，Borg 的保护模式可请求 Hermes 原生审批，并阻止不透明的执行器或委派。
 - 🔒 **减少意外披露。** 自动观察具有明确的大小限制，并在常见敏感页面和表单上暂停；显式原生读取仍然可用。
 - 📦 **减少网页研究的 token 消耗。** ContextPack 仅移除受支持的原生网页搜索和提取结果中的无意义 JSON 空白，保留所有字段、字符串、数字原始表示及键顺序。
+- 🔔 **在合适的时机提醒。** IntentCue 是可选的显式会话提醒预览，不增加推理请求或定时操作。
 - 🧩 **保持轻量。** Borg 不发起额外模型调用，不增加依赖、权限、遥测、后台服务或浏览器引擎。
 
 Auto-Observe 为可选功能；v0.4.0 中 **ContextPack 默认启用**。保护模式可配置。请参阅下方快速开始。
@@ -36,16 +37,17 @@ Auto-Observe 为可选功能；v0.4.0 中 **ContextPack 默认启用**。保护�
 
 我们标明每项创意的来源，区分已实现功能和实验方向。这些是**适配 Hermes 原生机制的原创实现，并非复制其他项目的引擎或源代码**。
 
-| 灵感来源 | 原项目的长处 | Hermes-Borg v0.4.0 的适配 |
+| 灵感来源 | 原项目的长处 | Hermes-Borg v0.5.0 的适配 |
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="24" alt="Nod logo"> [n8n Labs 的 Nod](https://github.com/n8n-io/nod) | [将外部内容视为数据，并根据用户授权审查操作](https://nod.n8n.io/docs/trust/approvals/) | 支持 JSON 工具结果的轻量注入信号检测；protect/strict 模式使用原生审批，并可阻止不透明执行器或委派。Borg **没有**复制 Nod 的独立语义信任检查模型。 |
 | <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="24" alt="Vercel Labs logo"> [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | 紧凑页面观察与交互元素引用 | Auto-Observe：有界可见文本、标签、选择器和链接，减少重复页面读取。尚未实现与快照绑定的稳定元素引用。 |
 | <img src="https://playwright.dev/img/playwright-logo.svg" height="24" alt="Playwright logo"> [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [交互后返回有用的页面状态](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | 在受支持的原生导航和点击序列后补充观察，并恢复原本被丢弃的输出。不自动重放操作，不增加推理请求或 Playwright 后端。 |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="24" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | [精简工具结果上下文](https://docs.openclaw.ai/concepts/session-pruning) | ContextPack：无损压缩原生网页读取结果的 JSON。借鉴精简上下文理念的原创适配，并非移植 OpenClaw 的裁剪引擎。 |
+| [OpenClaw](https://github.com/openclaw/openclaw) | [Standing intents](https://docs.openclaw.ai/concepts/standing-intents) | IntentCue 预览：利用原生请求中间件实现字面匹配、精确范围和持久化尝试限制，不新增自主调度器。 |
 
 ### 🔬 研究方向，而非已交付功能
 
-受 Nod 启发的不确定操作恢复和快照增量已进行原型实验，但收益不稳定，因此相关旧模块仍属实验性质，默认关闭。其他研究来源包括 [Public Browser](https://github.com/Silbercue/public-browser) 的批量执行、[OpenClaw](https://github.com/openclaw/openclaw) 的记忆与工作流程，以及 [IronClaw](https://github.com/nearai/ironclaw) 的权限和隔离架构。Instinct 风格的主动协助及成功工作流程复用也是研究方向，不属于 v0.4.0 已交付功能。
+受 Nod 启发的不确定操作恢复和快照增量已进行原型实验，但收益不稳定，因此相关旧模块仍属实验性质，默认关闭。其他研究来源包括 [Public Browser](https://github.com/Silbercue/public-browser) 的批量执行、[OpenClaw](https://github.com/openclaw/openclaw) 的记忆与工作流程，以及 [IronClaw](https://github.com/nearai/ironclaw) 的权限和隔离架构。Instinct 风格的主动协助及成功工作流程复用也是研究方向，不属于 v0.5.0 已交付功能。
 
 [ASSIMILATION.md](ASSIMILATION.md) 记录带日期的上游调研、已验证功能、排除的重复能力与尚在实验的方向。各项目标志仅用于标识，不代表官方认可或隶属关系。
 
@@ -86,6 +88,17 @@ Auto-Observe 为可选功能；v0.4.0 中 **ContextPack 默认启用**。保护�
 
 固定 Nemotron 模型，原生工具调度器与合成供应商数据，每种配置每项任务一次试验。供应商缓存影响延迟，因此不声称加速。这是结果消费测试，而非自主搜索测试。另一运行时在相同准确率下总 token 降低 8.7%。[实验方法与可复现消融测试](BENCHMARKS.md)。
 
+### 🔔 第二波改进 — IntentCue（v0.5.0 预览）
+
+受 [OpenClaw standing intents](https://docs.openclaw.ai/concepts/standing-intents) 启发的显式会话提醒。仅在当前用户消息匹配全部配置词语时触发，并限制有效期、冷却时间和持久化尝试次数。不自主执行操作，不设定时任务，不增加推理请求。
+
+| 四项配对合成任务 | 原生 Hermes 记忆 / 关闭 IntentCue | Borg + IntentCue |
+|---|---:|---:|
+| 正确回答与提醒判断 | 3/4 | **4/4** |
+| 总 token | 9,816 | **8,473（−13.7%）** |
+
+捕获原生请求，再用同一固定模型对每个场景及变体重放一次。关闭功能的对照请求与原生请求完全一致，复用其模型结果。[实验详情与限制](BENCHMARKS.md)。
+
 ## 🚀 快速开始
 
 需要兼容版本的 Hermes Agent（manifest: >=0.23.5, <1.0）。使用原生插件管理器：
@@ -112,6 +125,12 @@ plugins:
 Auto-Observe 默认关闭。建议先使用 audit 模式，保留原生浏览器和审批配置。设置 browser_auto_observe 为 false 即可关闭该功能；使用 hermes plugins disable hermes-borg 停用整个插件。可使用 --ref 指定审核过的不可变提交；现有网关使用 Hermes 原生重新加载机制。
 
 ContextPack 默认开启。设置 compact_web_results 为 false 可以隔离或停用该功能；不改变工具参数，不增加调用。
+
+### IntentCue 可选配置（预览）
+
+默认关闭，不预置规则。在 Hermes v0.23.6 中，将显式规则合并到目标配置的插件设置，然后使用原生重新加载机制。[完整 YAML 示例](README.md#intentcue-setup-optional-preview)。填写宿主提供的准确会话与发送者 ID、字面关键词、未来过期时间、冷却时间及尝试次数。
+
+不自动发现提醒，不安排定时发送。仅支持身份完整、范围匹配的纯文本用户消息和 chat-completions 请求；跳过委派回合。不要配置秘密，群聊提醒需考虑回复的可见对象。模型收到的是建议性提醒，不是授权。Borg 不将注入的提醒保存到会话历史，但模型回复及宿主或供应商日志仍可能包含内容。SQLite 在各配置文件的插件数据目录中仅保存有界的哈希尝试标识与时间戳；尝试不等于成功送达。重复使用规则 ID 会保留预算。取消时删除规则或关闭功能并重新加载。不自动转换已有记忆。关闭预览时，原生验证器可能提示已声明的中间件未注册，这是有意设计。
 
 ## 🧭 工作原理
 

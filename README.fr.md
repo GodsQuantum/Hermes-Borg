@@ -28,6 +28,7 @@ Ce n'est ni un nouvel assistant, ni un fork de Hermes, ni un simple plugin de s�
 - 🛡️ **Méfiez-vous des instructions externes.** Lorsqu'une page web ou un autre résultat d'outil contient un signal d'injection connu, Borg peut soumettre les actions risquées aux approbations natives de Hermes et bloquer les exécuteurs opaques dans ses modes protecteurs.
 - 🔒 **Limitez les divulgations accidentelles.** Observations automatiques bornées, suspendues sur les pages et formulaires sensibles courants. Les lectures natives explicites restent disponibles.
 - 📦 **Moins de tokens en recherche web.** ContextPack retire uniquement les espaces JSON non significatifs des résultats natifs de recherche et d'extraction compatibles, sans retirer de champ ni changer les chaînes, l'écriture des nombres ou l'ordre des clés.
+- 🔔 **Rappeler au bon moment.** IntentCue est un aperçu activable de rappels explicites et contextualisés, sans inférence supplémentaire ni action planifiée.
 - 🧩 **Restez léger.** Aucun appel LLM supplémentaire initié par Borg, aucune dépendance, permission, télémétrie, service résident ou nouveau moteur navigateur.
 
 Auto-Observe est activable ; **ContextPack est actif par défaut** en v0.4.0. La protection reste configurable. Voir l'installation ci-dessous.
@@ -36,16 +37,17 @@ Auto-Observe est activable ; **ContextPack est actif par défaut** en v0.4.0. La
 
 Les projets sont crédités pour leurs idées. Il s'agit d'**adaptations originales aux mécanismes natifs de Hermes**, et non de copies de moteurs ou de code source.
 
-| Inspiration | Leur point fort | Assimilation dans Hermes-Borg v0.4.0 |
+| Inspiration | Leur point fort | Assimilation dans Hermes-Borg v0.5.0 |
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/n8n-io/nod/nod-v0.10.7/public/nod-logo.png" height="24" alt="Nod logo"> [Nod par n8n Labs](https://github.com/n8n-io/nod) | [Contenus externes considérés comme des données, contrôle des actions selon l'autorisation de l'utilisateur](https://nod.n8n.io/docs/trust/approvals/) | Détection légère de signaux d'injection, y compris dans les résultats JSON, approbations natives et veto des exécuteurs/délégations en modes protect/strict. Borg ne reproduit **pas** le vérificateur sémantique de Nod utilisant un modèle séparé. |
 | <img src="https://raw.githubusercontent.com/vercel-labs/agent-browser/v0.45.0/docs/src/app/og/labs-logo.svg" height="24" alt="Vercel Labs logo"> [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Observations compactes et références aux éléments interactifs | Auto-Observe : texte visible borné, libellés, sélecteurs et liens utiles, au lieu de multiplier les lectures de la page. Les références stables propres aux snapshots ne sont pas implémentées. |
 | <img src="https://playwright.dev/img/playwright-logo.svg" height="24" alt="Playwright logo"> [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Restitution d'un état utile après une interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complément automatique d'observation après certaines navigations et certains clics natifs, récupération des résultats autrement perdus. Aucun rejeu automatique, appel d'inférence ou backend Playwright ajouté. |
 | <img src="https://raw.githubusercontent.com/openclaw/openclaw/v2026.12.1/ui/public/favicon.svg" height="24" alt="OpenClaw logo"> [OpenClaw](https://github.com/openclaw/openclaw) | [Contexte d'outils allégé](https://docs.openclaw.ai/concepts/session-pruning) | ContextPack : compactage JSON sans perte des lectures web natives. Adaptation originale du principe de contexte léger, et non portage du moteur de pruning d'OpenClaw. |
+| [OpenClaw](https://github.com/openclaw/openclaw) | [Intentions conditionnelles](https://docs.openclaw.ai/concepts/standing-intents) | IntentCue en aperçu : correspondance littérale, périmètre exact et budget durable de tentatives via middleware natif. Aucun ordonnanceur autonome. |
 
 ### 🔬 Pistes étudiées, pas encore assimilées
 
-La récupération après une action incertaine et les deltas de snapshots inspirés de Nod ont fait l'objet de prototypes. Les gains agentiques étaient irréguliers : les anciens modules correspondants restent expérimentaux et désactivés par défaut. Autres sources à explorer : les actions groupées de [Public Browser](https://github.com/Silbercue/public-browser), la mémoire et les workflows d'[OpenClaw](https://github.com/openclaw/openclaw), les permissions et l'isolation d'[IronClaw](https://github.com/nearai/ironclaw). La proactivité façon Instinct et la réutilisation de workflows réussis restent des axes de recherche, pas des fonctionnalités livrées en v0.4.0.
+La récupération après une action incertaine et les deltas de snapshots inspirés de Nod ont fait l'objet de prototypes. Les gains agentiques étaient irréguliers : les anciens modules correspondants restent expérimentaux et désactivés par défaut. Autres sources à explorer : les actions groupées de [Public Browser](https://github.com/Silbercue/public-browser), la mémoire et les workflows d'[OpenClaw](https://github.com/openclaw/openclaw), les permissions et l'isolation d'[IronClaw](https://github.com/nearai/ironclaw). La proactivité façon Instinct et la réutilisation de workflows réussis restent des axes de recherche, pas des fonctionnalités livrées en v0.5.0.
 
 [ASSIMILATION.md](ASSIMILATION.md) recense la veille upstream datée, les fonctionnalités qualifiées, les doublons écartés et les expérimentations restantes. Les logos identifient les projets concernés, sans affiliation ni caution implicite.
 
@@ -86,6 +88,17 @@ Trois scénarios synthétiques, modèle Nemotron 3.5 Super identique, prompts, s
 
 Même modèle Nemotron, dispatcher natif avec données fournisseur synthétiques, un essai par tâche et variante. Aucune affirmation de gain de latence (cache fournisseur). Benchmark de lecture des résultats, pas de recherche autonome. Sur un second runtime : −8,7 % de tokens totaux à exactitude égale. [Méthode et ablations reproductibles](BENCHMARKS.md).
 
+### 🔔 Vague 2 — IntentCue (aperçu v0.5.0)
+
+Rappels explicites et contextualisés, inspirés des [intentions conditionnelles d'OpenClaw](https://docs.openclaw.ai/concepts/standing-intents). Déclenchement seulement si tous les termes configurés correspondent au tour utilisateur courant, avec expiration, délai et budget durable de tentatives. Aucune action autonome, tâche planifiée ni inférence supplémentaire.
+
+| Quatre tâches synthétiques appariées | Mémoire native Hermes / Borg sans IntentCue | Borg + IntentCue |
+|---|---:|---:|
+| Réponses et décisions de rappel exactes | 3/4 | **4/4** |
+| Tokens totaux | 9 816 | **8 473 (−13,7 %)** |
+
+Capture du flux natif puis un rejeu par cas et variante avec le même modèle. Le bras désactivé est identique au natif : ses résultats sont réutilisés. [Détails et limites](BENCHMARKS.md).
+
 ## 🚀 Installation
 
 Hermes Agent compatible requis (manifest : >=0.23.5, <1.0). Installation native :
@@ -112,6 +125,12 @@ plugins:
 Auto-Observe est désactivé par défaut. Commencer en audit, conserver les approbations et paramètres navigateur natifs. Désactiver Auto-Observe en passant son réglage à false, ou le plugin entier avec hermes plugins disable hermes-borg. Utiliser --ref avec un commit revu pour une installation reproductible et le mécanisme de rechargement natif de Hermes pour une gateway existante.
 
 ContextPack est actif par défaut. Passer compact_web_results à false pour l'isoler ou le désactiver ; il ne change pas les arguments d'outil et n'ajoute aucun appel.
+
+### Configuration facultative d'IntentCue
+
+Désactivé par défaut, sans règle préinstallée. Sous Hermes v0.23.6, fusionner une règle explicite dans les paramètres du plugin du profil voulu puis recharger nativement. [Exemple YAML complet](README.md#intentcue-setup-optional-preview). Renseigner les identifiants exacts de session et d'expéditeur fournis par Hermes, les termes littéraux, une expiration future, le délai et le budget.
+
+Aucun rappel découvert automatiquement, aucune livraison planifiée. Seuls les tours utilisateur en texte simple, correctement identifiés, dans le mode chat-completions sont admissibles ; les délégations sont ignorées. Ne pas configurer de secret ni de rappel en groupe sans tenir compte des destinataires. Le modèle reçoit un rappel consultatif, sans nouvelle autorisation. Borg ne le stocke pas dans l'historique conversationnel, mais la réponse et les journaux de l'hôte/fournisseur peuvent le contenir. SQLite conserve uniquement des identifiants de tentative hachés et des dates, par profil ; une tentative ne prouve pas une livraison. Réutiliser l'identifiant conserve le budget. Pour annuler, retirer la règle ou désactiver la fonction puis recharger. Aucune conversion automatique de la mémoire. L'avertissement natif de middleware déclaré mais non enregistré lorsque la fonction est inactive est volontaire.
 
 ## 🧭 Fonctionnement
 

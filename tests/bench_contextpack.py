@@ -20,7 +20,7 @@ import time
 
 ARMS=("native","borg","contextpack")
 PREFIX="CONTEXT_PACK_RESULT "
-FILES=("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py")
+FILES=("plugin.yaml","__init__.py","policy.py","browser_flow.py","auto_observe.py","contextpack.py","intent_cue.py")
 TASKS={
     "search_default":("web_search",{"query":"fixture components","limit":5},"ITEM-004","42.40"),
     "search_wide":("web_search",{"query":"fixture components wide","limit":24},"ITEM-023","42.40"),

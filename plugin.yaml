@@ -1,6 +1,6 @@
 name: hermes-borg
-version: "0.4.0"
-description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, and prompt-injection risk signals with native approvals."
+version: "0.5.0"
+description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, optional contextual reminders, and prompt-injection risk signals with native approvals."
 author: "GodsQuantum"
 provides_hooks:
   - pre_llm_call
@@ -8,6 +8,8 @@ provides_hooks:
   - pre_tool_call
   - on_session_end
   - transform_tool_result
+provides_middleware:
+  - llm_request
 requires_hermes: ">=0.23.5, <1.0"
 config_schema:
   mode:
@@ -53,3 +55,14 @@ config_schema:
     default: true
     label: ContextPack (lossless web results)
     description: "Losslessly remove insignificant JSON whitespace from supported native web read results. No additional inference."
+
+  intent_cues_enabled:
+    type: bool
+    default: false
+    label: IntentCue (preview)
+    description: "Opt in to explicitly configured, scoped, request-only reminders. No automatic actions or new model calls."
+  intent_cues:
+    type: list
+    default: []
+    label: IntentCue rules
+    description: "Operator-configured rules with exact session, sender and platform, literal terms, expiry, cooldown and maximum attempts."
