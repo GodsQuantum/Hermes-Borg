@@ -4,9 +4,11 @@
 
 # Hermes-Borg
 
-**Keep Hermes native. Assimilate what works.**
+**Keep Hermes native. Assimilate what works in other AI agents.**
 
-A lightweight, modular plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) by **GodsQuantum**.
+**The best ideas from the AI agent ecosystem, brought to Hermes.**
+
+One native plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent), by **GodsQuantum**. No second agent to run or maintain.
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Version](https://img.shields.io/badge/release-v0.3.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
@@ -16,14 +18,46 @@ English · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
 
 </div>
 
-## Why Borg?
+## 🧬 What is Hermes-Borg?
 
-Hermes already has a browser, tools, memory and native approvals. Borg is not another agent or browser service. It absorbs small, independently tested improvements from the agent ecosystem, and retires them when upstream catches up.
+Every AI agent has something it does particularly well. Why switch assistants, install another stack, or start over just to get that capability?
 
-- ⚡ **Fewer wasted browser turns:** optional Auto-Observe makes narrowly recognized native navigation and click results useful without another model call.
-- 🛡️ **Extra defense in depth:** detect known prompt-injection signals in tool results and optionally request a native approval or block opaque executors.
-- 🔒 **Less accidental disclosure:** limit automatically generated metadata and visible observations; skip common sensitive routes and forms.
-- 🧩 **No new dependencies, permissions, background service or telemetry.** Borg uses native Hermes hooks and leaves existing credentials and tools in place.
+**Borg is a living feature-assimilation project.** Its permanent mission is to watch competing AI agents and their tooling, take the best ideas that Hermes is missing, adapt them to Hermes' native architecture, and keep only improvements that demonstrate a real benefit.
+
+This is not a new assistant, a fork of Hermes, or just a security plugin. Install Borg once, keep your existing models, tools, memory and workflows, and benefit from the improvements it brings to Hermes over time.
+
+### What can it do for you today?
+
+- ⚡ **Browse with fewer wasted steps.** Opening a store, adding an item or comparing product pages should not require repeated requests just to see what happened. Auto-Observe helps Hermes get useful page content immediately after supported native actions.
+- 🛡️ **Be more careful with external instructions.** When a webpage or other tool result contains a known prompt-injection signal, Borg can send risky actions through Hermes' own approval gate and block opaque executors in its protection modes.
+- 🔒 **Avoid unnecessary disclosure.** Automatic observations are bounded and withheld on common sensitive pages and forms. Explicit native reads still work.
+- 🧩 **Stay lightweight.** No additional model calls issued by Borg, no new dependencies, permissions, browser engine, background service or telemetry.
+
+Auto-Observe is opt-in in v0.3.0; protection is configurable. See Quick start below.
+
+## 🌍 What Borg has assimilated so far
+
+We credit the projects behind the ideas, and distinguish implemented features from experiments. The following are **original native Hermes adaptations, not copied engines or source code**.
+
+| Source of inspiration | What they do well | What Borg brings to Hermes in v0.3.0 |
+|---|---|---|
+| [Nod by n8n Labs](https://github.com/n8n-io/nod) | [Treat external content as data and review actions against user authority](https://nod.n8n.io/docs/trust/approvals/) | A lightweight, JSON-aware injection-signal guard with native approval requests and executor/delegation vetoes in protect/strict modes. Unlike Nod, Borg does **not** implement a separate semantic trust-checker model. |
+| [Vercel agent-browser](https://github.com/vercel-labs/agent-browser) | Compact page observations and references to interactive elements | Auto-Observe: bounded visible text, useful labels, selectors and links, instead of making the model repeatedly inspect a page. Stable snapshot-scoped refs are not implemented. |
+| [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp) | [Return useful page state after an interaction](https://github.com/microsoft/playwright.dev/blob/main/mcp/snapshots.mdx) | Complete supported native navigation and click sequences with a bounded observation; recover otherwise discarded output. No automatic replay, extra inference request, or Playwright backend added. |
+
+### 🔬 What is being explored, not claimed as shipped
+
+Nod-inspired uncertain-action recovery and compact snapshot deltas were also prototyped. Their model-level gains were inconsistent, so the legacy workflow/recovery/delta features remain experimental and disabled by default. Other approaches under study include [Public Browser](https://github.com/Silbercue/public-browser)'s multi-step execution, [OpenClaw](https://github.com/openclaw/openclaw)'s memory/workflow patterns, and [IronClaw](https://github.com/nearai/ironclaw)'s permission and isolation architecture. Instinct-style proactive assistance and reusable successful workflows are research directions, not features of v0.3.0.
+
+## ♻️ The assimilation rule
+
+Borg will keep doing this as the agent ecosystem evolves:
+
+**Discover → Adapt natively → Benchmark against Hermes alone → Keep proven gains → Retire redundant modules.**
+
+Every new contribution should name its inspiration, explain the benefit in plain language, compare equivalent tasks using the same model, and check regressions, permissions and privacy. If a candidate does not make Hermes better, it stays experimental or is dropped. When Hermes upstream ships an equivalent improvement, prefer the native implementation and remove the redundant Borg module.
+
+Have a useful feature in another agent? [Open an issue](https://github.com/GodsQuantum/Hermes-Borg/issues) with the project, feature and a practical example. This repository exists to keep assimilating what works.
 
 ## 📊 Measured results
 
@@ -84,6 +118,10 @@ The optional guard scans bounded text, including JSON tool results, for known in
 | strict | Also treats observed external results or missing turn correlation as untrusted. More disruptive; evaluate first. |
 
 Other options: scan_history, respect_explicit_read_only and the optional exact-name read_only_tools list. The legacy browser_workflows, browser_recovery and browser_snapshots modules are **experimental**, disabled through browser_workflows by default, and not recommended for routine use on the basis of current evidence.
+
+## 🐍 Why Python?
+
+Borg uses [Hermes' native Python plugin and hook interface](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins). Small browser-side JavaScript observations run through the existing native browser executor. Python keeps installation dependency-free and avoids compiled extension distribution or another process. The measured bottleneck is wasted browser/model turns, not local hook preparation. Rust is a possible future optimization for a measured CPU-intensive component, not a goal in itself; the native plugin interface should remain intact.
 
 ## 🔐 Security and privacy
 
