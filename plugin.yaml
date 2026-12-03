@@ -1,0 +1,49 @@
+name: hermes-borg
+version: "0.3.0"
+description: "Upstream-first Hermes Agent enhancements: bounded browser observations and prompt-injection risk signals, with native approvals."
+author: "GodsQuantum"
+provides_hooks:
+  - pre_llm_call
+  - post_tool_call
+  - pre_tool_call
+  - on_session_end
+  - transform_tool_result
+requires_hermes: ">=0.23.5, <1.0"
+config_schema:
+  mode:
+    type: str
+    choices: [audit, protect, strict]
+    default: audit
+    label: Hermes-Borg mode
+    description: "Audit never adds vetoes or approvals. Protect and strict are opt-in enforcement modes."
+  scan_history:
+    type: bool
+    default: true
+    label: Scan recent tool history
+    description: "Inspect bounded recent tool-result messages for known injection signals."
+  browser_workflows:
+    type: bool
+    default: false
+    label: Browser workflow guidance
+    description: "Opt in to on-demand browser guidance and result recovery; no extra prompt for non-browser turns."
+  browser_recovery:
+    type: bool
+    default: true
+    label: Browser uncertain-action recovery
+    description: "Preserve native error and advise state verification before repeating an action."
+  browser_snapshots:
+    type: bool
+    default: false
+    label: Browser snapshot deltas
+    description: "Opt in to bounded same-turn structured snapshot compression."
+  respect_explicit_read_only:
+    type: bool
+    default: true
+    label: Respect explicit no-file-write requests
+    description: "Protect/strict veto classified native file mutations when the current request explicitly forbids file changes."
+
+  browser_auto_observe:
+    type: bool
+    default: false
+    label: Native browser automatic observation output
+    description: "Print an otherwise discarded, narrowly recognized final browser observation. No new tool schema or model calls."

@@ -1,0 +1,9 @@
+# Caches et secrets locaux
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+target/
+.env
+.env.local

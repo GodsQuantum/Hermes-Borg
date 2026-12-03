@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Hermes-Borg — GodsQuantum</title>
+  <rect x="4" y="4" width="248" height="248" rx="48" fill="#10192a"/>
+  <path d="M128 30 211 78 211 174 128 222 45 174 45 78Z" fill="#172f45" stroke="#61ddc8" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M45 78 128 126 211 78M128 126V222M87 54 170 102 170 198M169 54 86 102 86 198" fill="none" stroke="#61ddc8" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M128 80 165 101 165 143 128 165 91 143 91 101Z" fill="#10192a" stroke="#e1fff7" stroke-width="5"/>
+  <path d="M111 116V143M145 116V143M111 129H145" fill="none" stroke="#e1fff7" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="128" cy="30" r="7" fill="#e1fff7"/><circle cx="45" cy="174" r="7" fill="#e1fff7"/><circle cx="211" cy="174" r="7" fill="#e1fff7"/>
+</svg>
