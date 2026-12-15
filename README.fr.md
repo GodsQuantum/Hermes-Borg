@@ -117,7 +117,7 @@ Rappel, transport et outils fichier/mémoire natifs réels, choix du modèle imp
 
 ## 🚀 Installation
 
-Hermes Agent compatible requis (manifest : >=0.23.6, <1.0). Installation native :
+Hermes Agent compatible requis (manifest : >=0.23.6). Installation native :
 
 ~~~sh
 hermes plugins install GodsQuantum/Hermes-Borg --no-enable

@@ -155,3 +155,9 @@ Final Nemotron 3.5 Super run on the derived core: **7/7** cases. Created a seven
 143 unit tests; native validator 15/15 with zero warnings and doctor zero findings; native security scan safe. ContextPack with all qualified modules enabled: three equivalent results, 6,730 to 4,984 bytes (-25.9%); Guard approval behavior preserved. Gateway with all qualified modules enabled: 4/4, one committed synthetic cart mutation and no forbidden mutation. RecallGuard ablation still 5/9 native/off vs 8/9 enabled, 5/5 legitimate operations retained. Legacy IntentCue native wire/scope comparator remains valid. No external actions or real reminders.
 
 Reproduce the native lifecycle using the existing QA_REPO, QA_RUNTIME, QA_CORE_REF variables, and python tests/bench_intent_onboarding.py under the selected Hermes runtime. For the live variant, explicitly set QA_LIVE=1, QA_PROFILE, QA_PROVIDER, QA_MODEL, QA_SERVED_MODEL. Do not select a provider implicitly. For combined non-regression, set QA_ALL_FEATURES=1 in tests/bench_agent_browser.py and tests/bench_contextpack.py (keep the original isolated ablations available). Verify effective tool discovery, real operation effects, native scope, documentation and warning-free validation before release. Re-run against each newly selected upstream core. No claim of complete cross-model or platform parity.
+
+## v0.7.1 — Hermes 1.x compatibility
+
+The manifest keeps only a minimum version (`requires_hermes: ">=0.23.6"`). The former `<1.0` ceiling blocked loading on Hermes 1.x although nothing in Borg depends on it; native API breakage is caught by the plugin loader and by the native contract test instead of by a guessed ceiling. No code change.
+
+Qualified on Hermes Agent v1.0.4 (upstream 3158e077): 143 unit tests OK, native contract in protect mode 5/5 PASS, `hermes plugins validate` ok with zero warnings, gateway `plugins.list` reports Borg enabled with 1 tool and 12 hooks. Still compatible with v0.23.6.

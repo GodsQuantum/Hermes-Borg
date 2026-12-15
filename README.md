@@ -11,7 +11,7 @@
 One native plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent), by **GodsQuantum**. No second agent to run or maintain.
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v0.7.0-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
+[![Version](https://img.shields.io/badge/release-v0.7.1-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
 [![CI](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml/badge.svg)](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml)
 
 English · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
@@ -121,7 +121,7 @@ Real native prefetch, transport and file/memory tools; scripted model choices. F
 
 ## 🚀 Quick start
 
-Requires a compatible Hermes Agent installation (manifest: >=0.23.6, <1.0; qualified on the native runtime identified in BENCHMARKS.md). Use the host's native installer:
+Requires a compatible Hermes Agent installation (manifest: >=0.23.6; qualified on the native runtime identified in BENCHMARKS.md). Use the host's native installer:
 
 ~~~sh
 hermes plugins install GodsQuantum/Hermes-Borg --no-enable

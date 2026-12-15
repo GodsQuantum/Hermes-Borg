@@ -1,5 +1,5 @@
 name: hermes-borg
-version: "0.7.0"
+version: "0.7.1"
 description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, conversation-managed contextual reminders, and tool/recall injection risk signals with native approvals."
 author: "GodsQuantum"
 provides_hooks:
@@ -14,7 +14,7 @@ provides_tools:
   - borg_intent
 provides_middleware:
   - llm_request
-requires_hermes: ">=0.23.6, <1.0"
+requires_hermes: ">=0.23.6"
 config_schema:
   mode:
     type: str

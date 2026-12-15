@@ -117,7 +117,7 @@ Hermes 原生的 25 个测试文件中 **322 项通过、零失败、一个平�
 
 ## 🚀 快速开始
 
-需要兼容版本的 Hermes Agent（manifest: >=0.23.6, <1.0）。使用原生插件管理器：
+需要兼容版本的 Hermes Agent（manifest: >=0.23.6）。使用原生插件管理器：
 
 ~~~sh
 hermes plugins install GodsQuantum/Hermes-Borg --no-enable
