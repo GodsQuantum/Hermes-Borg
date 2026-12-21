@@ -188,3 +188,5 @@ hermes plugins doctor --ci .
 ~~~
 
 Projet communautaire indépendant, non affilié à Nous Research. Implémentation originale sous licence Apache-2.0.
+
+Depuis v0.7.2, le manifeste expose `read_only_tools` : noms exacts d’outils dont la lecture seule a été vérifiée. Cette liste remplace les valeurs par défaut ; elle ne confère aucun droit. La lecture native de skills est distinguée de leur modification. Une clause défensive précisément reconnue sur les données non fiables ne déclenche plus de signal d’override ; les autres signaux continuent à être contrôlés.

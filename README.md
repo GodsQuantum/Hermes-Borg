@@ -208,3 +208,5 @@ hermes plugins doctor --ci .
 Native Chromium and gateway fixtures are in [tests/bench_agent_browser.py](tests/bench_agent_browser.py); they use synthetic loopback services and isolated Linux namespaces. See [BENCHMARKS.md](BENCHMARKS.md) for reproduction. Pull requests should demonstrate a measurable improvement against an equivalent Hermes baseline, retain negative results and avoid unnecessary dependencies, permissions and personal data.
 
 Independent community project; not affiliated with Nous Research. Original implementation, Apache-2.0. No copied competitor code.
+
+In v0.7.2 the plugin manifest exposes `read_only_tools` as an exact-name operator setting. Only list tools whose read-only semantics have been verified; the list replaces the defaults. Native skill reads are classified separately from skill mutations. A narrowly recognized defensive clause about untrusted content no longer raises an override signal; appended or distinct attack signals still trigger protection. No grant of tool access is made.

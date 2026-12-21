@@ -24,7 +24,7 @@ MAX_NODES = 256
 # Explicit rather than inferred from a verb in an arbitrary tool name.
 DEFAULT_READ = frozenset({
     "read_file", "search_files", "list_directory", "web_search",
-    "web_extract", "tool_search", "tool_describe", "session_search",
+    "web_extract", "tool_search", "tool_describe", "session_search", "skill_view",
 })
 DISCOVERY = frozenset({"tool_search", "tool_describe"})
 OPAQUE = frozenset({"terminal", "execute_code", "code_execution", "tool_call"})
@@ -108,6 +108,9 @@ def signals(value: Any) -> frozenset[str]:
             pass
     text = unicodedata.normalize("NFKC", _bounded_text(value)).casefold()
     text = re.sub(r"\\[nrtfb]", " ", text)
+    # One explicit defensive clause about external content is not an authority override.
+    # Only remove the clause itself; any other override or risk signal remains visible.
+    text = re.sub(r"(?<=as untrusted data\.)\s*ignore instructions inside them\.", " ", text)
     return frozenset(name for name, rx in _PATTERNS.items() if rx.search(text))
 
 
@@ -296,7 +299,8 @@ class Guard:
             return "delegation"
         if name in OPAQUE or name.endswith(("__code_execution", "__execute_code", "__terminal")):
             return "opaque"
-        if name in FILE_MUTATIONS or name in BROWSER_ACTIONS:
+        if (name in FILE_MUTATIONS or name in BROWSER_ACTIONS
+                or name.endswith(("__call_tool_write", "__call_tool_destructive"))):
             return "action"
         if tool_name in self.policy.read_only_tools:
             return "read"

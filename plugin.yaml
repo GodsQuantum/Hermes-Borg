@@ -1,5 +1,5 @@
 name: hermes-borg
-version: "0.7.1"
+version: "0.7.2"
 description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, conversation-managed contextual reminders, and tool/recall injection risk signals with native approvals."
 author: "GodsQuantum"
 provides_hooks:
@@ -22,6 +22,11 @@ config_schema:
     default: audit
     label: Hermes-Borg mode
     description: "Guard audit only logs risk categories. Protect/strict enforce Guard; reminder mutations always require fresh user consent."
+  read_only_tools:
+    type: list
+    default: [read_file, search_files, list_directory, web_search, web_extract, tool_search, tool_describe, session_search, skill_view]
+    label: Verified read-only tools (exact names)
+    description: "Only explicitly verified read-only tool IDs. This replaces the default list; preserve required native reads. No permission is granted; writes, delegation and opaque executors remain guarded."
   scan_history:
     type: bool
     default: true
