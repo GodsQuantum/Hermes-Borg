@@ -42,5 +42,8 @@ def register(ctx):
     if ctx.get_config("browser_auto_observe", False) is True:
         ctx.register_hook("pre_tool_call", AutoObserve(True).before_tool)
 
-    if ctx.get_config("compact_web_results", True) is True:
-        ctx.register_hook("transform_tool_result", ContextPack(True).transform)
+    compact_web = ctx.get_config("compact_web_results", True) is True
+    compact_schedule = ctx.get_config("compact_schedule_results", False) is True
+    if compact_web or compact_schedule:
+        ctx.register_hook("transform_tool_result",
+                          ContextPack(compact_web, schedule_enabled=compact_schedule).transform)

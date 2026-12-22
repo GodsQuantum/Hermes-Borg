@@ -11,7 +11,7 @@
 One native plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent), by **GodsQuantum**. No second agent to run or maintain.
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v0.7.1-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
+[![Version](https://img.shields.io/badge/release-v0.7.3-38bdf8)](https://github.com/GodsQuantum/Hermes-Borg/releases)
 [![CI](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml/badge.svg)](https://github.com/GodsQuantum/Hermes-Borg/actions/workflows/tests.yml)
 
 English · [Français](README.fr.md) · [简体中文](README.zh-CN.md)
@@ -210,3 +210,7 @@ Native Chromium and gateway fixtures are in [tests/bench_agent_browser.py](tests
 Independent community project; not affiliated with Nous Research. Original implementation, Apache-2.0. No copied competitor code.
 
 In v0.7.2 the plugin manifest exposes `read_only_tools` as an exact-name operator setting. Only list tools whose read-only semantics have been verified; the list replaces the defaults. Native skill reads are classified separately from skill mutations. A narrowly recognized defensive clause about untrusted content no longer raises an override signal; appended or distinct attack signals still trigger protection. No grant of tool access is made.
+
+### Schedule listing preview (v0.7.3)
+
+ContextPack can optionally pack native `cronjob_manage` results for the exact `list` action. It preserves all JSON values, whitespace inside strings, paused state and gateway warnings. The isolated v1.0.8 fixture saved 28.8% of result bytes (8,174 to 5,822). This is not a measured model-token gain. Enable `compact_schedule_results` only if you want to test the preview; it is off by default. It neither creates nor runs jobs and does not change approvals.

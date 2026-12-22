@@ -17,11 +17,14 @@ def _nonfinite(value):
 
 
 class ContextPack:
-    def __init__(self, enabled=False):
+    def __init__(self, enabled=False, *, schedule_enabled=False):
         self.enabled = enabled is True
+        self.schedule_enabled = schedule_enabled is True
 
-    def transform(self, tool_name="", result=None, status=None, **_):
-        if (not self.enabled or tool_name not in WEB_READS or status != "ok"
+    def transform(self, tool_name="", result=None, status=None, args=None, **_):
+        schedule = (self.schedule_enabled and tool_name == "cronjob_manage"
+                    and isinstance(args, dict) and args.get("action") == "list")
+        if (not (schedule or (self.enabled and tool_name in WEB_READS)) or status != "ok"
                 or not isinstance(result, str) or len(result) > MAX_CHARS
                 or not result.lstrip().startswith("{")):
             return None
@@ -46,7 +49,13 @@ class ContextPack:
                              parse_constant=_nonfinite)
             if not isinstance(obj, dict) or obj.get("error"):
                 return None
-            if tool_name == "web_search":
+            if schedule:
+                jobs = obj.get("jobs")
+                if (obj.get("success") is not True or not isinstance(jobs, list)
+                        or obj.get("count") != str(len(jobs))
+                        or any(not isinstance(job, dict) for job in jobs)):
+                    return None
+            elif tool_name == "web_search":
                 data = obj.get("data")
                 if (obj.get("success") is not True or not isinstance(data, dict)
                         or not isinstance(data.get("web"), list)):

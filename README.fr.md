@@ -190,3 +190,7 @@ hermes plugins doctor --ci .
 Projet communautaire indépendant, non affilié à Nous Research. Implémentation originale sous licence Apache-2.0.
 
 Depuis v0.7.2, le manifeste expose `read_only_tools` : noms exacts d’outils dont la lecture seule a été vérifiée. Cette liste remplace les valeurs par défaut ; elle ne confère aucun droit. La lecture native de skills est distinguée de leur modification. Une clause défensive précisément reconnue sur les données non fiables ne déclenche plus de signal d’override ; les autres signaux continuent à être contrôlés.
+
+### Aperçu des listes planifiées (v0.7.3)
+
+ContextPack peut aussi compacter les réponses natives de `cronjob_manage` pour la seule action `list`. Valeurs JSON, espaces dans les chaînes, états en pause et avertissements de la passerelle sont préservés. Sur la fixture isolée v1.0.8 : 8 174 → 5 822 octets (−28,8 %), sans mesure des tokens du modèle. L’option `compact_schedule_results` est désactivée par défaut. Elle ne crée ni n’exécute de tâche et ne modifie aucune approbation.

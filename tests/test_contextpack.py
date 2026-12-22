@@ -59,6 +59,23 @@ class ContextPackTests(unittest.TestCase):
         for raw in ('{"results": ["'+"x"*MAX_CHARS+'"]}', '{"results": '+ '['*1500+'0'+']'*1500+'}'):
             self.assertIsNone(self.transform("web_extract",raw))
 
+    def test_schedule_list_opt_in_and_exact_action(self):
+        from borg_contextpack_test.contextpack import ContextPack
+        raw = json.dumps({"success": True, "count": 1, "jobs": [
+            {"job_id": "fixture", "prompt_preview": "  keep spaces\n",
+             "enabled": False}], "gateway_running": False,
+             "warning": "Not active"}, indent=2)
+        args = {"action": "list"}
+        compact = ContextPack(False, schedule_enabled=True)
+        self.assertIsNone(ContextPack(True).transform("cronjob_manage", raw, "ok", args))
+        out = compact.transform("cronjob_manage", raw, "ok", args)
+        self.assertEqual(json.loads(out), json.loads(raw))
+        self.assertLess(len(out), len(raw))
+        for bad in (None, {}, {"action": "create"}, {"action": "run"}, {"action": "remove"}):
+            self.assertIsNone(compact.transform("cronjob_manage", raw, "ok", bad))
+        self.assertIsNone(compact.transform("cronjob_manage", raw, "error", args))
+        self.assertIsNone(compact.transform("cronjob_manage", raw.replace('"count": 1', '"count": 2'), "ok", args))
+
     def test_native_registration_opt_in(self):
         class Context:
             def __init__(self,enabled): self.enabled=enabled; self.hooks=[]

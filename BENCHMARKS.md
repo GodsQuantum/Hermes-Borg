@@ -161,3 +161,15 @@ Reproduce the native lifecycle using the existing QA_REPO, QA_RUNTIME, QA_CORE_R
 The manifest keeps only a minimum version (`requires_hermes: ">=0.23.6"`). The former `<1.0` ceiling blocked loading on Hermes 1.x although nothing in Borg depends on it; native API breakage is caught by the plugin loader and by the native contract test instead of by a guessed ceiling. No code change.
 
 Qualified on Hermes Agent v1.0.4 (upstream 3158e077): 143 unit tests OK, native contract in protect mode 5/5 PASS, `hermes plugins validate` ok with zero warnings, gateway `plugins.list` reports Borg enabled with 1 tool and 12 hooks. Still compatible with v0.23.6.
+
+## v0.7.3 — native v1.0.8 and schedule-listing preview
+
+Native core a6a705983d77be85fa50121eb5f7768f4f6c321d: the three-arm web ContextPack fixture retained exact equivalent data, same schema hashes and Guard directives. Native and Borg-off 6,730 bytes, enabled 4,984 bytes (25.9% fewer). No model replay. Native plugin validator and doctor passed for v0.7.2; the existing five native Guard directives passed. These checks do not certify every module or a production upgrade.
+
+A separate new ablation runs the native cron list handler with 12 synthetic jobs, including a paused job and a gateway warning. Native 8,174 bytes; Borg without candidate 8,174; candidate 5,822. Decoded data and warnings are identical (28.8% fewer UTF-8 bytes). No changes to jobs, network or live inference. Run with the established QA_REPO, QA_RUNTIME and QA_CORE_REF variables:
+
+~~~sh
+QA_CORE_REF=v1.0.8 python3 tests/bench_contextpack_schedule.py
+~~~
+
+The preview is disabled by default; live-model correctness and total token savings are not established.

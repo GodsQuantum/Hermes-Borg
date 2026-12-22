@@ -51,3 +51,17 @@ These selected tests establish native behavior, not full competitor parity or a 
 - Re-run on the exact next upstream revision using QA_CORE_REF (and optionally a Git-verified QA_SOURCE_DIR archive). When native matches candidate outputs/behavior, mark the module for removal, validate other fixtures, and remove it only after review. No benchmark automatically changes production config or deletes modules.
 
 See [BENCHMARKS.md](BENCHMARKS.md) for reproduction. Third-party marks identify their source projects only.
+
+## Wave 4 — Hermes v1.0.8 review (2026-12-22)
+
+Exact core commit `a6a705983d77be85fa50121eb5f7768f4f6c321d`. Compatibility is not host upgrade certification.
+
+| Reference | Finding and disposition |
+|---|---|
+| [Claude Code hooks](https://code.claude.com/docs/en/hooks), [Gemini CLI hooks](https://geminicli.com/docs/hooks/), [Codex plugin architecture](https://developers.openai.com/plugins/concepts/plugins) | Lifecycle interception already exists in native Hermes. Use the existing native transform hook; no extra hook runner or permissions. |
+| [Gemini CLI checkpointing](https://geminicli.com/docs/cli/checkpointing/) | Native Hermes has tools/checkpoint_manager.py. Do not copy a second checkpoint engine. |
+| [OpenCode compaction](https://opencode.ai/docs/compaction/) | Native Hermes already has background summary preparation in agent/context_compressor_window.py. No separate compactor. |
+| [OpenCode agent permissions](https://opencode.ai/docs/agents/) | Native session authority and child policy first; no additional agent hierarchy. |
+| [OpenClaw session pruning](https://docs.openclaw.ai/concepts/session-pruning) | Web-result packing still reduces native result bytes by 25.9% on matched fixtures. New candidate: extend lossless packing to the native cron listing only (28.8% bytes on 12 synthetic jobs). Default off pending live model scoring; no scheduling changes. |
+
+Keep all existing qualified modules until their exact native behavior is matched. No proven new model-level performance gain in this wave; the schedule-listing preview is structural evidence only.

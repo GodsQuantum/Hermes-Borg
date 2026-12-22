@@ -1,5 +1,5 @@
 name: hermes-borg
-version: "0.7.2"
+version: "0.7.3"
 description: "Native Hermes enhancements: bounded browser observations, lossless web-result packing, conversation-managed contextual reminders, and tool/recall injection risk signals with native approvals."
 author: "GodsQuantum"
 provides_hooks:
@@ -69,6 +69,12 @@ config_schema:
     default: true
     label: ContextPack (lossless web results)
     description: "Losslessly remove insignificant JSON whitespace from supported native web read results. No additional inference."
+
+  compact_schedule_results:
+    type: bool
+    default: false
+    label: ContextPack (experimental schedule listing)
+    description: "Losslessly pack successful cronjob_manage list results only. Opt-in; no scheduling or permission changes."
 
   intent_cues_enabled:
     type: bool
